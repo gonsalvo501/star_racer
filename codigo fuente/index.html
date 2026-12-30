@@ -24,8 +24,9 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      overflow: hidden;
     }
-    canvas {
+    #canvas-container canvas {
       display: block;
       width: 100%;
       height: 100%;
@@ -1093,7 +1094,7 @@
     const isStaticMode = urlParams.get('static') === '1' || viewPreset !== null || wingsParam !== null;
 
     const container = document.getElementById('canvas-container');
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -1613,7 +1614,7 @@
             float machCones = (m1 + m2 + m3 + m4) * pulse;
 
             float throat = exp(-pow((1.0 - axial) / 0.11, 2.0)) * 0.82;
-            float envelope = pow(axial, 1.35) * smoothstep(1.0, 0.96, axial) * smoothstep(0.0, 0.14, axial);
+            float envelope = pow(axial, 1.35) * (1.0 - smoothstep(0.96, 1.0, axial)) * smoothstep(0.0, 0.14, axial);
 
             vec3 outerCyan = vec3(0.07, 0.62, 1.00);
             vec3 midCyan   = vec3(0.24, 0.86, 1.00);
@@ -1676,7 +1677,7 @@
             vec3 V = normalize(vViewPos);
             // Aura térmica orgánica muy sutil (sin bandas marcadas ni anillos duros!)
             float softEdge = pow(abs(dot(N, V)), 1.35);
-            float axial = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.45, vUv.y);
+            float axial = smoothstep(0.0, 0.35, vUv.y) * (1.0 - smoothstep(0.45, 1.0, vUv.y));
             float shimmer = 0.72 + 0.28 * sin(vUv.y * 11.0 + uTime * 22.0 + sin(vUv.x * 6.283) * 1.4);
             vec3 col = mix(vec3(0.12, 0.62, 1.0), vec3(0.42, 0.86, 1.0), shimmer * 0.6);
             float alpha = softEdge * axial * shimmer * uHeat * 0.11;
@@ -2792,15 +2793,15 @@
     shipRoot.add(buildModuleJunctionCollar(-4.65, 0.062));
 
     // ---- 8D. MÓDULO 4: BLOQUE DE PROPULSIÓN TRASERO (z = -4.67 .. -7.00) ----
-    // Núcleo de cola ligeramente entallado en grafito satinado para que los 4 carenados de motor esculpan el bloque trasero!
+    // Núcleo de cola entallado en grafito satinado para que los 4 carenados de motor y aletas refrigeradoras esculpan la cola limpiamente!
     const aftCoreZ = [-4.67, -5.20, -5.85, -6.45, -7.00];
     const aftCoreRings = aftCoreZ.map((z, i) => {
       const t = i / (aftCoreZ.length - 1);
       const st = SKELETON.sampleStation(z);
-      return makeSculptedHullRing(st, -0.012 - t * 0.035, {
-        waistScaleX: THREE.MathUtils.lerp(0.98, 0.86, t),
-        waistScaleY: THREE.MathUtils.lerp(0.98, 0.88, t),
-        channelScale: 1.0 - t * 0.8
+      return makeSculptedHullRing(st, -0.020 - t * 0.045, {
+        waistScaleX: THREE.MathUtils.lerp(0.95, 0.78, t),
+        waistScaleY: THREE.MathUtils.lerp(0.95, 0.80, t),
+        channelScale: 1.0 - t * 0.85
       });
     });
     shipRoot.add(new THREE.Mesh(buildSkeletonLoft(aftCoreRings, { skeletonUV: false, uvScale: 2.8, creaseDeg: 34, capEnd: true }), graphiteMat));
@@ -2880,25 +2881,25 @@
     function buildStarboardTailCoolingFins() {
       const g = new THREE.Group();
       g.name = 'TailCoolingFinsStarboard';
-      // Dos canales diagonales (superior-exterior e inferior-exterior) entre las toberas top/bottom y starboard!
+      // Dos canales diagonales (superior-exterior e inferior-exterior) entre las toberas top/bottom y starboard -> 100% visibles!
       const valleySpecs = [
-        { cx: -0.38, cy:  0.42, roll:  0.68 },
-        { cx: -0.38, cy: -0.32, roll: -0.68 }
+        { cx: -0.45, cy:  0.48, roll:  0.72 },
+        { cx: -0.45, cy: -0.37, roll: -0.72 }
       ];
       for (const v of valleySpecs) {
         const channel = new THREE.Group();
-        channel.position.set(v.cx, v.cy, -5.75);
+        channel.position.set(v.cx, v.cy, -5.65);
         channel.rotation.z = v.roll;
         // Fondo oscuro rehundido del intercambiador
-        channel.add(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 1.38), darkRecessMat));
+        channel.add(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 1.32), darkRecessMat));
         // 6 aletas refrigeradoras finas y barridas en metal cepillado y grafito pulido
         for (let k = 0; k < 6; k++) {
-          const zFin = 0.52 - k * 0.21;
+          const zFin = 0.50 - k * 0.20;
           const fin = new THREE.Mesh(
-            new THREE.BoxGeometry(0.15, 0.088, 0.022),
+            new THREE.BoxGeometry(0.17, 0.095, 0.024),
             k % 2 === 0 ? brushedMetalMat : polishedGraphiteMat
           );
-          fin.position.set(0, 0.025, zFin);
+          fin.position.set(0, 0.036, zFin);
           fin.rotation.x = -0.36;
           channel.add(fin);
         }
@@ -3070,16 +3071,16 @@
     const fastbackCheekStbd = new THREE.Mesh(buildSkeletonLoft(fastbackCheekStbdRings, { skeletonUV: false, uvScale: 2.8, creaseDeg: 36, capStart: true, capEnd: true }), pearlSmoothMat);
     cockpitGroup.add(fastbackCheekStbd, mirrorObjectX(fastbackCheekStbd));
 
-    // Canal central oscuro del fastback enlazando el arco trasero del visor directamente con el canal rehundido de la espina!
-    const fastbackTroughRings = [-0.22, -0.60, -1.05, -1.45].map((za, i) => {
+    // Canal central oscuro del fastback enlazando el arco trasero del visor directamente con el canal rehundido de la espina (sin asomar por los lados!)
+    const fastbackTroughRings = [-0.24, -0.60, -1.05, -1.45].map((za, i) => {
       const st = SKELETON.sampleStation(za);
       const ch = dorsalChannelProfileAt(za);
       const lz = za - cockpitAnchor.pos.z;
       const lyBase = st.yTop - cockpitAnchor.pos.y;
       const t = i / 3;
-      const hw = THREE.MathUtils.lerp(0.22, ch.innerW + 0.02, t);
-      const topY = lyBase + THREE.MathUtils.lerp(0.14, -ch.depth + 0.012, t);
-      return makeLocalRing(lz, hw, topY, lyBase - 0.16, 0.72, 0.92, 0.020);
+      const hw = THREE.MathUtils.lerp(0.145, ch.innerW * 0.94, t);
+      const topY = lyBase + THREE.MathUtils.lerp(0.105, -ch.depth + 0.008, t);
+      return makeLocalRing(lz, hw, topY, lyBase - 0.16, 0.72, 0.92, 0.016);
     });
     cockpitGroup.add(new THREE.Mesh(buildSkeletonLoft(fastbackTroughRings, { skeletonUV: false, uvScale: 2.6, creaseDeg: 34, capStart: true, capEnd: true }), graphiteMat));
 
@@ -4457,9 +4458,9 @@
       const fl = SKELETON.sampleFlank(zCenter, st.yTop - 0.02, -1);
 
       const bay = new THREE.Group();
-      bay.position.set(-0.54, st.yTop + 0.038, zCenter);
-      bay.rotation.y = fl.yawY * 0.40;
-      bay.rotation.z = 0.08;
+      bay.position.set(-0.49, st.yTop + 0.062, zCenter);
+      bay.rotation.y = fl.yawY * 0.35;
+      bay.rotation.z = 0.05;
       g.add(bay);
 
       // Marco aerodinámico biselado en grafito pulido + fondo oscuro + núcleo térmico cian
@@ -5841,22 +5842,29 @@
     });
 
     // =========================================================================
-    // 11. POST-PROCESADO: MSAA 4x + BLOOM CONTENIDO + ACES + ETALONAJE FRÍO + SMAA
+    // 11. POST-PROCESADO ROBUSTO PARA CUALQUIER RELACIÓN DE ASPECTO Y GPU:
+    //     HalfFloat seguro (sin doble-DPR ni MSAA HalfFloat inestable en ANGLE/Metal)
+    //     + Bloom selectivo + ACES + etalonaje frío GLSL estricto + SMAA sincronizado
     // =========================================================================
-    const msaaSamples = Math.min(4, renderer.capabilities.maxSamples || 0);
-    const msaaTarget = new THREE.WebGLRenderTarget(
-      Math.floor(window.innerWidth * pixelRatio),
-      Math.floor(window.innerHeight * pixelRatio),
-      { samples: msaaSamples, type: THREE.HalfFloatType }
+    const glCtx = renderer.getContext();
+    const maxRenderDim = Math.min(
+      renderer.capabilities.maxTextureSize || 4096,
+      glCtx.getParameter(glCtx.MAX_RENDERBUFFER_SIZE) || 4096
     );
+    const supportsHalfFloatRT = renderer.capabilities.isWebGL2 && (
+      renderer.extensions.has('EXT_color_buffer_float') ||
+      renderer.extensions.has('EXT_color_buffer_half_float')
+    );
+    const composerTarget = new THREE.WebGLRenderTarget(1, 1, {
+      type: supportsHalfFloatRT ? THREE.HalfFloatType : THREE.UnsignedByteType,
+      samples: 0
+    });
 
-    const composer = new EffectComposer(renderer, msaaTarget);
-    composer.setPixelRatio(pixelRatio);
-    composer.setSize(window.innerWidth, window.innerHeight);
+    const composer = new EffectComposer(renderer, composerTarget);
     composer.addPass(new RenderPass(scene, camera));
 
     // Umbral 1.65: solo brillan acentos cian, toberas, puertas y estrella (CERO halo en el casco blanco perla!)
-    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.24, 0.38, 1.65);
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.38, 1.65);
     composer.addPass(bloomPass);
     composer.addPass(new OutputPass());
 
@@ -5873,7 +5881,9 @@
           float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
           col *= mix(vec3(0.94, 0.98, 1.05), vec3(0.99, 1.00, 1.02), smoothstep(0.15, 0.85, luma));
           vec2 d = vUv - 0.5;
-          col *= mix(0.84, 1.0, smoothstep(0.95, 0.34, length(d * vec2(1.12, 1.0))));
+          // GLSL ES estricto (edge0 < edge1 siempre): evita NaN/pantalla negra en Metal, ANGLE y GPUs AMD/Intel!
+          float vig = 1.0 - smoothstep(0.36, 0.96, length(d * vec2(1.08, 1.0)));
+          col *= mix(0.85, 1.0, vig);
           gl_FragColor = vec4(clamp(col, 0.0, 1.0), tex.a);
         }
       `
@@ -5881,8 +5891,50 @@
     const gradePass = new ShaderPass(ProductGradeShader);
     composer.addPass(gradePass);
 
-    const smaaPass = new SMAAPass(Math.floor(window.innerWidth * pixelRatio), Math.floor(window.innerHeight * pixelRatio));
+    const smaaPass = new SMAAPass(1, 1);
     composer.addPass(smaaPass);
+
+    let lastObservedDpr = window.devicePixelRatio || 1;
+    let lastObservedW = window.innerWidth;
+    let lastObservedH = window.innerHeight;
+
+    // Función ÚNICA y autoritativa de redimensionado (arranque + evento resize + cambio de monitor/DPR):
+    // Mantiene 100% sincronizados cámara, renderer, buffer de dibujo, composer, bloom y SMAA en cualquier aspecto!
+    function resizeViewport() {
+      const w = Math.max(1, Math.round(window.innerWidth));
+      const h = Math.max(1, Math.round(window.innerHeight));
+      const dprNow = window.devicePixelRatio || 1;
+      lastObservedDpr = dprNow;
+      lastObservedW = w;
+      lastObservedH = h;
+      const rawDpr = Math.min(dprNow, 2);
+      // En monitores ultrawide/4K/5K garantiza que el buffer jamás supere MAX_TEXTURE_SIZE / MAX_RENDERBUFFER_SIZE
+      const safeScale = Math.min(1.0, maxRenderDim / Math.max(w * rawDpr, h * rawDpr, 1));
+      pixelRatio = Math.max(0.5, rawDpr * safeScale);
+
+      const bufW = Math.max(1, Math.floor(w * pixelRatio));
+      const bufH = Math.max(1, Math.floor(h * pixelRatio));
+
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+
+      renderer.setPixelRatio(pixelRatio);
+      renderer.setSize(w, h, true);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, w, h);
+
+      // Composer en píxeles enteros exactos del buffer de dibujo (pixelRatio=1 evita desajustes fraccionarios y dpr²!)
+      composer.setPixelRatio(1);
+      composer.setSize(bufW, bufH);
+      bloomPass.resolution.set(bufW, bufH);
+
+      starShaderMat.uniforms.uPixelRatio.value = pixelRatio;
+      exhaustMat.uniforms.uPixelRatio.value = pixelRatio;
+    }
+    resizeViewport();
+    window.addEventListener('resize', resizeViewport);
+    window.addEventListener('orientationchange', resizeViewport);
+    window.__kestrel.resizeViewport = resizeViewport;
 
     // =========================================================================
     // 12. SINTETIZADOR WEBAUDIO PROCEDURAL (MOTOR, BOOST, SERVO ALAS, PUERTAS)
@@ -7549,6 +7601,13 @@
 
     function animate() {
       requestAnimationFrame(animate);
+      if (
+        Math.abs((window.devicePixelRatio || 1) - lastObservedDpr) > 0.01 ||
+        Math.round(window.innerWidth) !== lastObservedW ||
+        Math.round(window.innerHeight) !== lastObservedH
+      ) {
+        resizeViewport();
+      }
       const f0 = performance.now();
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.getElapsedTime();
@@ -7575,16 +7634,6 @@
       perfStats.totalMs += elapsed;
       perfStats.avgFps = perfStats.totalMs > 0 ? (perfStats.frames * 1000) / perfStats.totalMs : 0;
     }
-
-    window.addEventListener('resize', () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      composer.setSize(w, h);
-      smaaPass.setSize(Math.floor(w * pixelRatio), Math.floor(h * pixelRatio));
-    });
 
     animate();
   </script>
