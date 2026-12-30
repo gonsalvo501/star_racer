@@ -331,10 +331,10 @@
       color: rgba(164, 198, 222, 0.62);
     }
 
-    /* Aviso elegante al completar la ruta o rozar asteroide */
+    /* Aviso elegante al completar la ruta o rozar asteroide (siempre por debajo de #weather-alert!) */
     #banner-msg {
       position: fixed;
-      top: 94px;
+      top: 120px;
       left: 50%;
       transform: translateX(-50%);
       padding: 10px 22px;
@@ -634,6 +634,150 @@
       #landing-hud { bottom: 130px; min-width: 220px; padding: 6px 12px; }
     }
 
+    /* Aviso no intrusivo de conexión/desconexión de DualSense (nunca pausa el juego!) */
+    #gamepad-toast {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 35;
+      padding: 8px 16px;
+      border-right: 2px solid #5ce6ff;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #e6fbff;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      pointer-events: none;
+    }
+    #gamepad-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #gamepad-toast .ps-syms {
+      color: #6aeaff;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+    }
+
+    /* Aviso de clima espacial (tormenta de micrometeoritos) */
+    #weather-alert {
+      display: none;
+      margin-top: 2px;
+      padding: 4px 14px;
+      border-left: 2px solid #ffbe5e;
+      border-right: 2px solid #ffbe5e;
+      background: rgba(24, 14, 6, 0.56);
+      color: #ffe2ad;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    #weather-alert.visible { display: inline-block; }
+
+    /* Delta contra fantasma en la barra superior */
+    #hud-delta.hidden { display: none; }
+    #hud-delta.ahead { color: #6ef7d2; font-weight: 600; }
+    #hud-delta.behind { color: #ff9c7a; font-weight: 600; }
+
+    /* Ficha elegante de Punto de Interés (Modo libre y exploración) */
+    #poi-card {
+      position: fixed;
+      right: 22px;
+      top: 74px;
+      width: 288px;
+      padding: 12px 15px;
+      border-right: 2px solid #5ee6ff;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 12;
+    }
+    #poi-card.visible { display: flex; }
+    #poi-card .poi-kicker {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #6aeaff;
+    }
+    #poi-card .poi-name {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #f0faff;
+    }
+    #poi-card .poi-desc {
+      font-size: 11px;
+      line-height: 1.48;
+      color: rgba(196, 220, 238, 0.84);
+    }
+    #poi-card .poi-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: rgba(154, 210, 235, 0.78);
+      padding-top: 4px;
+      border-top: 1px solid rgba(86, 212, 255, 0.18);
+    }
+
+    /* Radar táctico ampliado (Touchpad DualSense o tecla [V]) */
+    #radar-wrap {
+      transition: width 0.22s ease, height 0.22s ease;
+    }
+    #hud-right.radar-expanded #radar-wrap {
+      width: 296px;
+      height: 296px;
+      padding: 6px;
+      box-shadow: 0 0 32px rgba(42, 210, 255, 0.16), inset 0 0 24px rgba(42, 210, 255, 0.12);
+    }
+    #hud-right.radar-expanded #radar-canvas {
+      width: 282px;
+      height: 282px;
+    }
+
+    /* Ajuste fino de zona muerta DualSense en el menú de pausa */
+    .deadzone-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(196, 222, 240, 0.82);
+    }
+    .deadzone-row input[type="range"] {
+      width: 150px;
+      accent-color: #5ee6ff;
+      cursor: pointer;
+    }
+    .overlay-features {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 16px;
+      font-size: 10px;
+      line-height: 1.42;
+      color: rgba(178, 210, 232, 0.78);
+    }
+    .overlay-features b {
+      color: #78ecff;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 9.5px;
+    }
+    #controls-keys {
+      display: contents;
+    }
+
     /* Etiqueta de presentación cuando el HUD completo se oculta (?hud=0) */
     .corner-label {
       position: fixed;
@@ -673,28 +817,40 @@
   <div id="canvas-container"></div>
   <div class="corner-label" id="showcase-label">VX-47 Kestrel<span>[X] Alas &middot; Órbita</span></div>
 
+  <div id="gamepad-toast" class="hud-glass"><span class="ps-syms">&#9651; &#9675; &#10005; &#9633;</span><span id="gamepad-toast-text">DUALSENSE CONECTADO</span></div>
+
   <!-- Pantalla de inicio elegante (desbloquea audio al despegar; la nave no arranca sola) -->
   <div id="start-overlay" class="game-overlay hidden">
-    <div class="overlay-card">
+    <div class="overlay-card" style="width:min(620px,92vw)">
       <div class="overlay-kicker">SISTEMA AURELIA &middot; SECTOR ORBITAL</div>
       <div class="overlay-title">VX-47 Kestrel</div>
       <div class="overlay-sub">
-        Pilota el interceptor de lujo por el sector Aurelia, atraviesa el circuito cronometrado de 10 puertas
-        entre asteroides y planetas, o despliega el tren para posarte en las plataformas orbitales de Aegis Spire y Helios Citadel.
+        Pilota el interceptor de lujo por el sector Aurelia: compite contra tu nave fantasma en el circuito de 10 puertas
+        con anillos de precisión, atraviesa la tormenta de micrometeoritos, explora 7 puntos de interés o posa el tren en Aegis Spire y Helios Citadel.
       </div>
-      <div id="start-record-pill" class="record-pill hidden">MEJOR TIEMPO &middot; <b id="start-best-time">--:--.-</b></div>
-      <div id="start-gamepad-pill" class="record-pill hidden">GAMEPAD DETECTADO &middot; PULSA [START] O [A]</div>
-      <div class="overlay-grid">
-        <div><span>Empuje / Freno</span><b>W / S · RT/LT</b></div>
-        <div><span>Alabeo 360&deg;</span><b>A / D · Stick D</b></div>
-        <div><span>Cabeceo / Guiñada</span><b>Ratón · Stick I</b></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div id="start-record-pill" class="record-pill hidden">MEJOR TIEMPO &middot; <b id="start-best-time">--:--.-</b></div>
+        <div id="start-gamepad-pill" class="record-pill hidden">&#9651; &#9675; &#10005; &#9633; &nbsp;DUALSENSE CONECTADO &middot; PULSA [&#10005;] O [OPTIONS]</div>
+      </div>
+      <div class="overlay-grid" id="start-controls-grid">
+        <div><span>Empuje / Freno</span><b>W / S · Shift/Ctrl</b></div>
+        <div><span>Alabeo 360&deg;</span><b>A / D</b></div>
+        <div><span>Cabeceo / Guiñada</span><b>Ratón · Flechas</b></div>
         <div><span>Desplazamiento lateral</span><b>Q / E</b></div>
-        <div><span>Impulso (Boost)</span><b>Espacio · [A]</b></div>
-        <div><span>Alas Ataque / Crucero</span><b>X · [RB/X]</b></div>
-        <div><span>Tren de aterrizaje</span><b>G · [B]</b></div>
-        <div><span>Cámara (3 modos)</span><b>C · [Y]</b></div>
+        <div><span>Impulso (Boost)</span><b>Espacio</b></div>
+        <div><span>Alas Ataque / Crucero</span><b>X</b></div>
+        <div><span>Tren de aterrizaje</span><b>G</b></div>
+        <div><span>Cámara (3 modos)</span><b>C</b></div>
+        <div><span>Objetivo POI / Mapa</span><b>Tab · V</b></div>
+        <div><span>Fantasma / Audio</span><b>H · M</b></div>
         <div><span>Pausa / Reiniciar</span><b>Esc / R</b></div>
-        <div><span>Audio procedural</span><b>M</b></div>
+        <div><span>Crucero rápido</span><b>[ / ]</b></div>
+      </div>
+      <div class="overlay-features">
+        <div><b>Fantasma:</b> compite contra tu mejor vuelta con delta +/- por puerta.</div>
+        <div><b>Anillos de precisión:</b> 5 aros dorados opcionales (-2,5 s cada uno).</div>
+        <div><b>Puntos de interés:</b> 7 enclaves con ficha y registro (Tab · Cruceta &#9664; / &#9654;).</div>
+        <div><b>Clima espacial:</b> tormenta de micrometeoritos con turbulencia en el cinturón.</div>
       </div>
       <div class="overlay-actions">
         <button id="btn-launch" class="btn-primary" type="button">DESPEGAR &middot; ACTIVAR AUDIO</button>
@@ -703,17 +859,23 @@
     </div>
   </div>
 
-  <!-- Menú de pausa (Esc / P) -->
+  <!-- Menú de pausa (Esc / P / Options) -->
   <div id="pause-overlay" class="game-overlay hidden">
-    <div class="overlay-card">
+    <div class="overlay-card" style="width:min(600px,92vw)">
       <div class="overlay-kicker">SIMULACIÓN EN PAUSA</div>
       <div class="overlay-title">VX-47 Kestrel</div>
       <div class="overlay-sub" id="pause-stats">RUTA 0 / 10 &middot; TIEMPO 00:00.0</div>
-      <div class="overlay-grid">
+      <div class="overlay-grid" id="pause-controls-grid">
         <div><span>Empuje / Boost</span><b>W/S · Espacio</b></div>
         <div><span>Alas / Tren</span><b>X / G</b></div>
         <div><span>Dirección / Alabeo</span><b>Ratón · A/D</b></div>
-        <div><span>Cámara / Audio</span><b>C / M</b></div>
+        <div><span>Objetivo / Mapa</span><b>Tab · V</b></div>
+        <div><span>Fantasma / Cámara</span><b>H · C</b></div>
+        <div><span>Reiniciar / Audio</span><b>R · M</b></div>
+      </div>
+      <div class="deadzone-row" id="deadzone-row">
+        <span>Zona muerta sticks (mando): <b id="deadzone-val" style="color:#6ceaff">12%</b></span>
+        <input id="deadzone-slider" type="range" min="4" max="28" step="1" value="12" />
       </div>
       <div class="overlay-actions">
         <button id="btn-resume" class="btn-primary" type="button">CONTINUAR [ESC]</button>
@@ -759,11 +921,24 @@
         <span>RUTA <b class="accent" id="hud-gates">0 / 10</b></span>
         <span class="dim">|</span>
         <span>TIEMPO <b class="accent" id="hud-timer">00:00.0</b></span>
+        <span id="hud-delta" class="hidden">+0.0 S</span>
         <span class="dim">|</span>
         <span>RÉCORD <b class="accent" id="hud-best">--:--.-</b></span>
         <span class="dim">|</span>
+        <span>PRECISIÓN <b class="accent" id="hud-precision">0 / 5</b></span>
+        <span class="dim">|</span>
+        <span>POIS <b class="accent" id="hud-pois">0 / 7</b></span>
+        <span class="dim">|</span>
         <span id="hud-sector">SECTOR AURELIA</span>
       </div>
+      <div id="weather-alert" class="hud-glass">&#9889; TORMENTA DE MICROMETEORITOS &middot; TURBULENCIA ACTIVA</div>
+    </div>
+
+    <div id="poi-card" class="hud-glass">
+      <div class="poi-kicker"><span id="poi-cat">PUNTO DE INTERÉS</span><span id="poi-status">DESCUBIERTO</span></div>
+      <div class="poi-name" id="poi-name">PLANETA AURELIA</div>
+      <div class="poi-desc" id="poi-desc">Gigante gaseoso azul con anillos de hielo cristalino.</div>
+      <div class="poi-foot"><span id="poi-dist">DIST 420 M</span><span id="poi-count">DESCUBIERTOS 1 / 7</span></div>
     </div>
 
     <div id="reticle">
@@ -818,16 +993,20 @@
       </div>
 
       <div id="controls-strip" class="hud-glass">
-        <span><b>W/S</b>Empuje</span>
-        <span><b>A/D</b>Alabeo</span>
-        <span><b>Q/E</b>Lateral</span>
-        <span><b>Ratón/Flechas</b>Dirección</span>
-        <span><b>Espacio</b>Boost</span>
-        <span><b>X</b>Alas</span>
-        <span><b>G</b>Tren</span>
-        <span><b>C</b>Cámara</span>
-        <span><b>Esc/P</b>Pausa</span>
-        <span><b>R</b>Reiniciar</span>
+        <div id="controls-keys">
+          <span><b>W/S</b>Empuje</span>
+          <span><b>A/D</b>Alabeo</span>
+          <span><b>Q/E</b>Lateral</span>
+          <span><b>Ratón/Flechas</b>Dirección</span>
+          <span><b>Espacio</b>Boost</span>
+          <span><b>X</b>Alas</span>
+          <span><b>G</b>Tren</span>
+          <span><b>C</b>Cámara</span>
+          <span><b>Tab</b>Objetivo</span>
+          <span><b>V</b>Mapa</span>
+          <span><b>H</b>Fantasma</span>
+          <span><b>Esc/R</b>Pausa/Rein.</span>
+        </div>
         <button id="audio-btn" type="button">[M] AUDIO: OFF</button>
       </div>
     </div>
@@ -5567,6 +5746,151 @@
       return { index: idx, group: grp, innerRing, pos: new THREE.Vector3(...c), normal: lookDir, radius: 26.5, passed: false };
     });
 
+    // ---- 9E-2. ANILLOS DE PRECISIÓN OPCIONALES (5 AROS PEQUEÑOS ENTRE PUERTAS, BONIFICACIÓN -2.5 S!) ----
+    const PRECISION_SPECS = [
+      { pos: [  68,  18,  355], from: [  0,   0,  225], to: [ 135,  32,  485], bonusSec: 2.5 },
+      { pos: [  96,  12,  622], from: [135,  32,  485], to: [  55, -12,  760], bonusSec: 2.5 },
+      { pos: [-218, -14, 1160], from: [-145, -52, 1030], to: [-285,  22, 1290], bonusSec: 2.5 },
+      { pos: [-275, 144, 1745], from: [-355, 122, 1595], to: [-195, 162, 1895], bonusSec: 2.5 },
+      { pos: [ 345,  34, 2142], from: [ 175,  88, 2120], to: [ 515, -22, 2165], bonusSec: 2.5 }
+    ];
+    const precOuterGeo  = new THREE.TorusGeometry(11.6, 0.56, 12, 48);
+    const precInnerGeo  = new THREE.TorusGeometry(10.2, 0.28, 10, 48);
+    const precNeedleGeo = new THREE.BoxGeometry(0.45, 2.4, 0.65);
+    const precisionActiveMat = new THREE.MeshStandardMaterial({
+      color: 0xffe8b0, emissive: 0xffb848, emissiveIntensity: 3.0, roughness: 0.14, toneMapped: false
+    });
+    const precisionDoneMat = new THREE.MeshStandardMaterial({
+      color: 0x2a3c4c, emissive: 0x164458, emissiveIntensity: 0.25, roughness: 0.45
+    });
+
+    const precisionRings = PRECISION_SPECS.map((cfg, idx) => {
+      const grp = new THREE.Group();
+      grp.position.set(...cfg.pos);
+      const dir = new THREE.Vector3(cfg.to[0] - cfg.from[0], cfg.to[1] - cfg.from[1], cfg.to[2] - cfg.from[2]).normalize();
+      grp.lookAt(grp.position.clone().add(dir));
+      galaxyGroup.add(grp);
+
+      const outer = new THREE.Mesh(precOuterGeo, brushedMetalMat);
+      const core  = new THREE.Mesh(precInnerGeo, precisionActiveMat);
+      grp.add(outer, core);
+      for (let k = 0; k < 4; k++) {
+        const a = (k * Math.PI) / 2;
+        const needle = new THREE.Mesh(precNeedleGeo, polishedGraphiteMat);
+        needle.position.set(Math.cos(a) * 11.1, Math.sin(a) * 11.1, 0);
+        needle.rotation.z = a + Math.PI / 2;
+        grp.add(needle);
+      }
+      return { index: idx, group: grp, coreRing: core, pos: new THREE.Vector3(...cfg.pos), radius: 11.8, bonusSec: cfg.bonusSec, passed: false };
+    });
+
+    // ---- 9E-3. PUNTOS DE INTERÉS GALÁCTICOS (7 ENCLAVES CON FICHA Y REGISTRO DE DESCUBIERTOS) ----
+    const POIS = [
+      { id: 'aurelia',  cat: 'PLANETA ANILLADO',     name: 'Planeta Aurelia',         pos: planetsData[0].pos.clone(), triggerDist: 780, desc: 'Gigante gaseoso azul rodeado por anillos de hielo cristalino y corrientes ecuatoriales supersónicas.' },
+      { id: 'vespera',  cat: 'PLANETA OCEÁNICO',     name: 'Planeta Vespera',         pos: planetsData[1].pos.clone(), triggerDist: 640, desc: 'Mundo oceánico templado con archipiélagos continentales y densa cobertura nubosa sobre el terminador.' },
+      { id: 'kael',     cat: 'LUNA ROCOSA',          name: 'Luna Kael',               pos: planetsData[2].pos.clone(), triggerDist: 360, desc: 'Satélite mineral antiguo marcado por grandes cráteres; baliza natural de entrada al cinturón exterior.' },
+      { id: 'cryos',    cat: 'GIGANTE GLACIAL',      name: 'Planeta Cryos',           pos: planetsData[3].pos.clone(), triggerDist: 860, desc: 'Mundo helado remoto de atmósfera ártica y casquetes polares de altísimo albedo reflectante.' },
+      { id: 'aegis',    cat: 'ESTACIÓN ORBITAL',     name: 'Estación Aegis Spire',    pos: stationsData[0].pos.clone(), triggerDist: 310, desc: 'Torre de control de tráfico orbital equipada con plataforma de aterrizaje en voladizo orientada al norte.' },
+      { id: 'helios',   cat: 'CIUDADELA ORBITAL',    name: 'Estación Helios Citadel', pos: stationsData[1].pos.clone(), triggerDist: 330, desc: 'Ciudadela científica en órbita cercana de Aurelia con cubierta orbital de posado para interceptores.' },
+      { id: 'belt',     cat: 'ZONA DE RIESGO',       name: 'Cinturón de Asteroides',  pos: new THREE.Vector3(-85, -22, 1020), triggerDist: 340, desc: 'Corredor mineral denso atravesado por tormentas de micrometeoritos y corrientes de polvo iónico.' }
+    ];
+
+    // ---- 9E-4. CLIMA ESPACIAL: TORMENTA DE MICROMETEORITOS EN EL CINTURÓN (PARTÍCULAS + TURBULENCIA SUAVE!) ----
+    const SPACE_WEATHER = {
+      center: new THREE.Vector3(-165, -24, 1080),
+      outerRadius: 380,
+      coreRadius: 175,
+      intensity: 0.0
+    };
+    const STORM_COUNT = 260;
+    const STORM_BOX = 140;
+    const stormBase = new Float32Array(STORM_COUNT * 3);
+    const stormLinePos = new Float32Array(STORM_COUNT * 6);
+    for (let i = 0; i < STORM_COUNT; i++) {
+      stormBase[i * 3]     = (gRnd() - 0.5) * STORM_BOX;
+      stormBase[i * 3 + 1] = (gRnd() - 0.5) * STORM_BOX;
+      stormBase[i * 3 + 2] = (gRnd() - 0.5) * STORM_BOX;
+    }
+    const stormGeo = new THREE.BufferGeometry();
+    stormGeo.setAttribute('position', new THREE.BufferAttribute(stormLinePos, 3));
+    const stormMat = new THREE.LineBasicMaterial({
+      color: 0xffd28a, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const stormStreaks = new THREE.LineSegments(stormGeo, stormMat);
+    stormStreaks.frustumCulled = false;
+    scene.add(stormStreaks);
+
+    // ---- 9E-5. NAVE FANTASMA HOLOGRÁFICA SEMITRANSPARENTE (CONTRARRELOJ CONTRA TU MEJOR VUELTA!) ----
+    const ghostHoloMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      uniforms: {
+        uTime: { value: 0 },
+        uColor: { value: new THREE.Color(0x46e8ff) },
+        uOpacity: { value: 0.52 }
+      },
+      vertexShader: `
+        varying vec3 vNormalV;
+        varying vec3 vViewPos;
+        varying vec3 vLocalPos;
+        void main() {
+          vLocalPos = position;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = -mv.xyz;
+          vNormalV = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uColor;
+        uniform float uOpacity;
+        varying vec3 vNormalV;
+        varying vec3 vViewPos;
+        varying vec3 vLocalPos;
+        void main() {
+          vec3 N = normalize(vNormalV);
+          vec3 V = normalize(vViewPos);
+          float fresnel = pow(1.0 - abs(dot(N, V)), 1.9);
+          float scan = 0.80 + 0.20 * sin(vLocalPos.z * 9.0 - uTime * 8.0);
+          float alpha = (0.14 + 0.86 * fresnel) * uOpacity * scan;
+          gl_FragColor = vec4(uColor * (0.95 + fresnel * 0.75), alpha);
+        }
+      `
+    });
+    const ghostShip = (() => {
+      const root = new THREE.Group();
+      root.visible = false;
+      scene.add(root);
+      // Silueta holográfica ligera de la VX-47 Kestrel (fuselaje esculpido + cabina + 4 alas en X animables!)
+      const gHullRings = [7.0, 5.2, 2.5, 0.2, -2.5, -5.0, -7.0].map(z => makeSculptedHullRing(SKELETON.sampleStation(z)));
+      root.add(new THREE.Mesh(buildSkeletonLoft(gHullRings, { skeletonUV: false, creaseDeg: 36, capStart: true, capEnd: true }), ghostHoloMat));
+      const gCanopy = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 12), ghostHoloMat);
+      gCanopy.scale.set(1.0, 0.78, 2.65);
+      gCanopy.position.set(0, 0.68, 0.95);
+      root.add(gCanopy);
+
+      const gWingGeoR = createAirfoilWingGeo(-1, -0.22, 1.0, 0.0, false, true, true).geo;
+      const gWingGeoL = mirrorGeometryX(gWingGeoR);
+      const W = SKELETON.wing;
+      const gPivots = [];
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const pv = new THREE.Group();
+        pv.position.set(sx * W.rootX, sy * W.rootY, W.rootZ);
+        pv.add(new THREE.Mesh(sx > 0 ? gWingGeoL : gWingGeoR, ghostHoloMat));
+        root.add(pv);
+        gPivots.push({ pivot: pv, sx, sy });
+      }
+      // Dos halos holográficos en cola
+      const gTail = new THREE.Mesh(new THREE.ConeGeometry(0.42, 3.2, 16, 1, true), ghostHoloMat);
+      gTail.rotation.x = -Math.PI / 2;
+      gTail.position.set(0, 0.05, -8.5);
+      root.add(gTail);
+      return { root, pivots: gPivots };
+    })();
+
     // ---- 9F. CINTURÓN DE ASTEROIDES NAVEGABLE (360 INSTANCIAS CON TEXTURA ROCOSA MINERAL, REBOTE SUAVE!) ----
     function createAsteroidRockTex(size = 512) {
       const c = document.createElement('canvas');
@@ -6152,9 +6476,11 @@
       quat: new THREE.Quaternion(),
       angVel: new THREE.Vector3(0, 0, 0), // local (pitch, yaw, roll)
       throttle: 0.0, // Arranca detenida: no se mueve sola sin que el jugador acelere!
+      cruisePreset: 0.0, // Velocidad de crucero fijada (Cruceta ↑/↓ o [ / ])
       boostEnergy: 1.0,
       boostActive: 0.0,
       strafeInput: 0.0,
+      verticalStrafeInput: 0.0,
       steerPitch: 0.0,
       steerYaw: 0.0,
       steerRoll: 0.0,
@@ -6171,23 +6497,36 @@
       wingsAnimDuration: WING_ANIM_DURATION,
       wingsMoving: false,
       wingsMovingGlow: forcedMovingGlow !== null ? forcedMovingGlow : 0.0,
-      // Tren de aterrizaje retráctil ([G]) y plataforma de posado activa
+      // Tren de aterrizaje retráctil ([G] / ○) y plataforma de posado activa
       gearTarget: 0.0,
       gearProgress: 0.0,
       landed: false,
       landedPad: null,
-      // Curso de puertas y persistencia de récord (localStorage)
+      // Curso de puertas, anillos de precisión, fantasma, POIs y clima espacial
       nextGateIdx: 0,
       courseStarted: false,
       courseFinished: false,
       courseTimer: 0.0,
       bestTime: null,
       lastRunNewRecord: false,
+      precisionCount: 0,
+      precisionBonusTotal: 0.0,
+      ghostEnabled: true,
+      ghostDelta: null,
+      ghostDeltaTimer: 0.0,
+      targetIdx: -1, // -1 = Siguiente puerta del circuito; 0..POIS.length-1 = POI fijado
+      radarExpanded: false,
+      activePoi: null,
+      stormIntensity: 0.0,
       bannerTimer: 0.0,
       bumpCooldown: 0.0
     };
 
     const BEST_TIME_KEY = 'vx47_kestrel_best_time_v1';
+    const GHOST_KEY     = 'vx47_kestrel_ghost_v1';
+    const POIS_KEY      = 'vx47_kestrel_pois_v1';
+    const DEADZONE_KEY  = 'vx47_kestrel_deadzone_v1';
+
     function loadBestTime() {
       try {
         const raw = window.localStorage.getItem(BEST_TIME_KEY);
@@ -6201,6 +6540,41 @@
     function saveBestTime(sec) {
       try { window.localStorage.setItem(BEST_TIME_KEY, sec.toFixed(2)); } catch (_) {}
     }
+
+    // Persistencia de contrarreloj fantasma (muestras compactas + splits por puerta)
+    const ghostRecorder = {
+      best: null,     // { time, splits: number[], samples: number[][] }
+      currentSamples: [],
+      currentSplits: [],
+      sampleAccum: 0.0
+    };
+    function loadGhost() {
+      try {
+        const raw = window.localStorage.getItem(GHOST_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.samples) && parsed.samples.length >= 2) return parsed;
+      } catch (_) {}
+      return null;
+    }
+    function saveGhost(data) {
+      try { window.localStorage.setItem(GHOST_KEY, JSON.stringify(data)); } catch (_) {}
+    }
+    ghostRecorder.best = loadGhost();
+
+    // Persistencia de Puntos de Interés descubiertos (modo libre / exploración)
+    const discoveredPois = new Set();
+    try {
+      const rawP = window.localStorage.getItem(POIS_KEY);
+      if (rawP) {
+        const arr = JSON.parse(rawP);
+        if (Array.isArray(arr)) arr.forEach(id => discoveredPois.add(id));
+      }
+    } catch (_) {}
+    function saveDiscoveredPois() {
+      try { window.localStorage.setItem(POIS_KEY, JSON.stringify([...discoveredPois])); } catch (_) {}
+    }
+
     flight.bestTime = loadBestTime();
 
     const startOverlayEl   = document.getElementById('start-overlay');
@@ -6224,8 +6598,28 @@
     const bannerEl         = document.getElementById('banner-msg');
     const hudGatesEl       = document.getElementById('hud-gates');
     const hudTimerEl       = document.getElementById('hud-timer');
+    const hudDeltaEl       = document.getElementById('hud-delta');
     const hudBestEl        = document.getElementById('hud-best');
+    const hudPrecisionEl   = document.getElementById('hud-precision');
+    const hudPoisEl        = document.getElementById('hud-pois');
     const hudSectorEl      = document.getElementById('hud-sector');
+    const weatherAlertEl   = document.getElementById('weather-alert');
+    const poiCardEl        = document.getElementById('poi-card');
+    const poiCatEl         = document.getElementById('poi-cat');
+    const poiStatusEl      = document.getElementById('poi-status');
+    const poiNameEl        = document.getElementById('poi-name');
+    const poiDescEl        = document.getElementById('poi-desc');
+    const poiDistEl        = document.getElementById('poi-dist');
+    const poiCountEl       = document.getElementById('poi-count');
+    const gamepadToastEl   = document.getElementById('gamepad-toast');
+    const gamepadToastTxt  = document.getElementById('gamepad-toast-text');
+    const startControlsGrid= document.getElementById('start-controls-grid');
+    const pauseControlsGrid= document.getElementById('pause-controls-grid');
+    const controlsKeysEl   = document.getElementById('controls-keys');
+    const deadzoneSliderEl = document.getElementById('deadzone-slider');
+    const deadzoneValEl    = document.getElementById('deadzone-val');
+    const hudRightEl       = document.getElementById('hud-right');
+    const radarLabelEl     = document.getElementById('radar-label');
     const hudSpeedEl       = document.getElementById('hud-speed');
     const hudWingModeEl    = document.getElementById('hud-wing-mode');
     const hudGearModeEl    = document.getElementById('hud-gear-mode');
@@ -6288,7 +6682,13 @@
       flight.camPos.set(0, 5.2, -16.5);
       flight.camLook.set(0, 0.8, 14.0);
       setGameState('playing');
-      showBanner('LISTO PARA DESPEGAR', 'PULSA [W] PARA ACELERAR · [ESPACIO] BOOST · [G] TREN DE ATERRIZAJE', 3.4);
+      showBanner(
+        'LISTO PARA DESPEGAR',
+        gamepadState.connected
+          ? 'R2 ACELERAR · [✕] BOOST · [□] ALAS · [○] TREN · [TOUCHPAD] MAPA'
+          : 'PULSA [W] PARA ACELERAR · [ESPACIO] BOOST · [G] TREN DE ATERRIZAJE',
+        3.4
+      );
     }
 
     document.getElementById('btn-launch')?.addEventListener('click', () => launchGame(true));
@@ -6318,6 +6718,7 @@
       flight.quat.identity();
       flight.angVel.set(0, 0, 0);
       flight.throttle = 0.0;
+      flight.cruisePreset = 0.0;
       flight.boostEnergy = 1.0;
       flight.boostActive = 0.0;
       flight.landed = false;
@@ -6330,19 +6731,63 @@
       flight.courseFinished = false;
       flight.courseTimer = 0.0;
       flight.lastRunNewRecord = false;
+      flight.precisionCount = 0;
+      flight.precisionBonusTotal = 0.0;
+      flight.ghostDelta = null;
+      flight.ghostDeltaTimer = 0.0;
+      ghostRecorder.currentSamples = [];
+      ghostRecorder.currentSplits = [];
+      ghostRecorder.sampleAccum = 0.0;
       for (let i = 0; i < gates.length; i++) {
         gates[i].passed = false;
         gates[i].innerRing.material = i === 0 ? gateActiveMat : gateNextMat;
+      }
+      for (let i = 0; i < precisionRings.length; i++) {
+        precisionRings[i].passed = false;
+        precisionRings[i].coreRing.material = precisionActiveMat;
       }
       for (const tr of wingTrails) tr.initialized = false;
       if (!isStaticMode) {
         flight.camPos.set(0, 5.2, -16.5);
         flight.camLook.set(0, 0.8, 14.0);
         if (flight.gameState === 'playing') {
-          showBanner('RECORRIDO REINICIADO', '10 PUERTAS + PLATAFORMAS EN AEGIS SPIRE Y HELIOS CITADEL', 3.0);
+          showBanner('RECORRIDO REINICIADO', '10 PUERTAS · 5 ANILLOS DE PRECISIÓN (-2.5 S) · FANTASMA ACTIVO', 3.0);
         }
       }
       syncRecordUI();
+    }
+
+    function toggleRadarSize() {
+      flight.radarExpanded = !flight.radarExpanded;
+      if (hudRightEl) hudRightEl.classList.toggle('radar-expanded', flight.radarExpanded);
+      if (radarLabelEl) radarLabelEl.textContent = flight.radarExpanded ? 'MAPA TÁCTICO · 3.8 KM' : 'RADAR · 1.6 KM';
+      const dim = flight.radarExpanded ? 282 : 138;
+      if (radarCanvas.width !== dim) { radarCanvas.width = dim; radarCanvas.height = dim; }
+    }
+
+    function cycleTrackedTarget(dir = 1) {
+      const total = POIS.length + 1; // índice -1 = Ruta (siguiente puerta), 0..POIS.length-1 = POIs
+      const curSlot = flight.targetIdx + 1;
+      const nextSlot = ((curSlot + dir) % total + total) % total;
+      flight.targetIdx = nextSlot - 1;
+      if (flight.targetIdx < 0) {
+        showBanner('OBJETIVO: CIRCUITO DE PUERTAS', 'MARCADOR FIJADO EN LA SIGUIENTE PUERTA', 1.6);
+      } else {
+        const poi = POIS[flight.targetIdx];
+        showBanner(`OBJETIVO: ${poi.name.toUpperCase()}`, poi.cat, 1.8);
+      }
+    }
+
+    function adjustCruiseSpeed(stepDelta) {
+      flight.cruisePreset = THREE.MathUtils.clamp(Math.round((flight.cruisePreset + stepDelta) * 4) / 4, 0, 1);
+      flight.throttle = flight.cruisePreset;
+      showBanner(`CRUCERO FIJADO · ${Math.round(flight.cruisePreset * 100)}%`, flight.cruisePreset === 0 ? 'MOTOR EN ESPERA' : 'PULSA R2 / W PARA ACELERAR SOBRE CRUCERO', 1.4);
+    }
+
+    function toggleGhostVisibility() {
+      flight.ghostEnabled = !flight.ghostEnabled;
+      if (!flight.ghostEnabled) ghostShip.root.visible = false;
+      showBanner(flight.ghostEnabled ? 'FANTASMA ACTIVADO' : 'FANTASMA OCULTO', ghostRecorder.best ? `MEJOR REFERENCIA ${formatTime(ghostRecorder.best.time)}` : 'COMPLETA UNA VUELTA PARA GRABAR FANTASMA', 1.7);
     }
 
     function triggerGearToggle() {
@@ -6388,7 +6833,7 @@
 
     window.addEventListener('keydown', (e) => {
       const code = e.code;
-      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) e.preventDefault();
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(code)) e.preventDefault();
       if (!keys[code]) {
         if (flight.gameState === 'start') {
           if (code === 'Enter' || code === 'Space') launchGame(true);
@@ -6410,6 +6855,11 @@
           if (code === 'KeyX') triggerWingToggle();
           else if (code === 'KeyG') triggerGearToggle();
           else if (code === 'KeyC') cycleCameraMode();
+          else if (code === 'KeyV') toggleRadarSize();
+          else if (code === 'KeyH') toggleGhostVisibility();
+          else if (code === 'Tab' || code === 'KeyN') cycleTrackedTarget(e.shiftKey ? -1 : 1);
+          else if (code === 'BracketRight') adjustCruiseSpeed(0.25);
+          else if (code === 'BracketLeft') adjustCruiseSpeed(-0.25);
         }
       }
       keys[code] = true;
@@ -6472,41 +6922,239 @@
       document.getElementById('tb-pause')?.addEventListener('touchstart', (e) => { e.preventDefault(); if (!isStaticMode) setGameState(flight.gameState === 'paused' ? 'playing' : 'paused'); });
     }
 
-    // ---- SOPORTE GAMEPAD ESTÁNDAR (navigator.getGamepads) CON INDICADOR EN PANTALLA ----
+    // ---- SOPORTE DE PRIMERA CLASE PARA PS5 DUALSENSE (054c:0ce6 / 054c:0df2) + RESPALDO ESTÁNDAR ----
+    // Mapeo aeronáutico documentado:
+    //  · Stick Izq: Cabeceo + Guiñada (curva no lineal suave + zona muerta ajustable)
+    //  · Stick Der: Eje X Alabeo 360° · Eje Y Desplazamiento vertical fino
+    //  · R2 / L2 analógicos: Empuje progresivo / Freno y reversa suave
+    //  · R1 / L1: Desplazamiento lateral (strafe derecha/izquierda)
+    //  · ✕ Boost · □ Alas Ataque/Crucero · ○ Tren de aterrizaje · △ Cámara
+    //  · Cruceta ↑/↓: Velocidad de crucero fijada (0/25/50/75/100%) · ←/→: Cambiar objetivo (Ruta / POIs)
+    //  · Options: Pausa / Despegar · Create: Reiniciar circuito · Touchpad: Mapa táctico grande · PS: sin función
     const gamepadState = {
       connected: false,
+      isDualSense: false,
+      name: '',
+      deadzone: 0.12,
       pitch: 0, yaw: 0, roll: 0,
+      strafeX: 0, strafeY: 0,
       throttleUp: 0, throttleDown: 0, boost: false,
-      prevButtons: new Uint8Array(18)
+      wasBoosting: false,
+      boostRumbleAccum: 0,
+      toastTimer: 0,
+      activeGamepadIndex: -1,
+      prevButtons: new Uint8Array(20)
     };
-    function updateGamepadIndicator(isConn) {
-      gamepadState.connected = isConn;
-      if (hudGamepadEl) hudGamepadEl.classList.toggle('active', isConn);
-      if (startGamepadPill) startGamepadPill.classList.toggle('hidden', !isConn);
+    try {
+      const savedDz = parseFloat(window.localStorage.getItem(DEADZONE_KEY));
+      if (Number.isFinite(savedDz) && savedDz >= 0.04 && savedDz <= 0.28) gamepadState.deadzone = savedDz;
+    } catch (_) {}
+    if (deadzoneSliderEl && deadzoneValEl) {
+      deadzoneSliderEl.value = String(Math.round(gamepadState.deadzone * 100));
+      deadzoneValEl.textContent = `${Math.round(gamepadState.deadzone * 100)}%`;
+      deadzoneSliderEl.addEventListener('input', () => {
+        const pct = parseInt(deadzoneSliderEl.value, 10) || 12;
+        gamepadState.deadzone = THREE.MathUtils.clamp(pct / 100, 0.04, 0.28);
+        deadzoneValEl.textContent = `${pct}%`;
+        try { window.localStorage.setItem(DEADZONE_KEY, gamepadState.deadzone.toFixed(2)); } catch (_) {}
+      });
     }
-    window.addEventListener('gamepadconnected',    () => updateGamepadIndicator(true));
-    window.addEventListener('gamepaddisconnected', () => updateGamepadIndicator(false));
 
-    function pollGamepad() {
+    function detectDualSense(gp) {
+      if (!gp || !gp.id) return false;
+      const id = gp.id.toLowerCase();
+      return (
+        id.includes('dualsense') ||
+        (id.includes('054c') && (id.includes('0ce6') || id.includes('0df2'))) ||
+        (id.includes('54c') && (id.includes('ce6') || id.includes('df2'))) ||
+        (id.includes('sony') && id.includes('wireless controller'))
+      );
+    }
+
+    function showGamepadToast(msg, isPS = true) {
+      if (!gamepadToastEl || !gamepadToastTxt) return;
+      const syms = gamepadToastEl.querySelector('.ps-syms');
+      if (syms) syms.textContent = isPS ? '△ ○ ✕ □' : 'PAD';
+      gamepadToastTxt.textContent = msg;
+      gamepadToastEl.classList.add('visible');
+      gamepadState.toastTimer = 3.4;
+    }
+
+    function renderControlHints() {
+      const useDS = gamepadState.connected;
+      if (startControlsGrid) {
+        startControlsGrid.innerHTML = useDS
+          ? `<div><span>Cabeceo / Guiñada</span><b>Stick Izq</b></div>
+             <div><span>Alabeo / Vert. fino</span><b>Stick Der X / Y</b></div>
+             <div><span>Empuje / Freno</span><b>R2 / L2 analógico</b></div>
+             <div><span>Desplazamiento lateral</span><b>L1 / R1</b></div>
+             <div><span>Impulso (Boost)</span><b>&#10005; Equis</b></div>
+             <div><span>Alas Ataque / Crucero</span><b>&#9633; Cuadrado</b></div>
+             <div><span>Tren de aterrizaje</span><b>&#9675; Círculo</b></div>
+             <div><span>Cámara (3 modos)</span><b>&#9651; Triángulo</b></div>
+             <div><span>Crucero fijado</span><b>Cruceta &#9650; / &#9660;</b></div>
+             <div><span>Cambiar objetivo POI</span><b>Cruceta &#9664; / &#9654;</b></div>
+             <div><span>Mapa táctico grande</span><b>Touchpad</b></div>
+             <div><span>Pausa / Reiniciar</span><b>Options / Create</b></div>`
+          : `<div><span>Empuje / Freno</span><b>W / S · Shift/Ctrl</b></div>
+             <div><span>Alabeo 360&deg;</span><b>A / D</b></div>
+             <div><span>Cabeceo / Guiñada</span><b>Ratón · Flechas</b></div>
+             <div><span>Desplazamiento lateral</span><b>Q / E</b></div>
+             <div><span>Impulso (Boost)</span><b>Espacio</b></div>
+             <div><span>Alas Ataque / Crucero</span><b>X</b></div>
+             <div><span>Tren de aterrizaje</span><b>G</b></div>
+             <div><span>Cámara (3 modos)</span><b>C</b></div>
+             <div><span>Objetivo POI / Mapa</span><b>Tab · V</b></div>
+             <div><span>Fantasma / Audio</span><b>H · M</b></div>
+             <div><span>Pausa / Reiniciar</span><b>Esc / R</b></div>
+             <div><span>Crucero rápido</span><b>[ / ]</b></div>`;
+      }
+      if (pauseControlsGrid) {
+        pauseControlsGrid.innerHTML = useDS
+          ? `<div><span>Dirección / Alabeo</span><b>Stick I · Stick D</b></div>
+             <div><span>Empuje / Freno / Lateral</span><b>R2 / L2 · L1/R1</b></div>
+             <div><span>Boost / Alas / Tren</span><b>&#10005; · &#9633; · &#9675;</b></div>
+             <div><span>Cámara / Mapa táctico</span><b>&#9651; · Touchpad</b></div>
+             <div><span>Crucero / Objetivo</span><b>Cruceta &#9650;&#9660; / &#9664;&#9654;</b></div>
+             <div><span>Pausa / Reiniciar</span><b>Options / Create</b></div>`
+          : `<div><span>Empuje / Boost</span><b>W/S · Espacio</b></div>
+             <div><span>Alas / Tren</span><b>X / G</b></div>
+             <div><span>Dirección / Alabeo</span><b>Ratón · A/D</b></div>
+             <div><span>Objetivo / Mapa</span><b>Tab · V</b></div>
+             <div><span>Fantasma / Cámara</span><b>H · C</b></div>
+             <div><span>Reiniciar / Audio</span><b>R · M</b></div>`;
+      }
+      if (controlsKeysEl) {
+        controlsKeysEl.innerHTML = useDS
+          ? `<span><b>R2/L2</b>Empuje</span>
+             <span><b>L1/R1</b>Lateral</span>
+             <span><b>&#10005;</b>Boost</span>
+             <span><b>&#9633;</b>Alas</span>
+             <span><b>&#9675;</b>Tren</span>
+             <span><b>&#9651;</b>Cám</span>
+             <span><b>&#9650; / &#9660;</b>Crucero</span>
+             <span><b>&#9664; / &#9654;</b>POI</span>
+             <span><b>Touchpad</b>Mapa</span>
+             <span><b>Options/Create</b>Pausa/Rein.</span>`
+          : `<span><b>W/S</b>Empuje</span>
+             <span><b>A/D</b>Alabeo</span>
+             <span><b>Q/E</b>Lateral</span>
+             <span><b>Ratón/Flechas</b>Dirección</span>
+             <span><b>Espacio</b>Boost</span>
+             <span><b>X</b>Alas</span>
+             <span><b>G</b>Tren</span>
+             <span><b>C</b>Cámara</span>
+             <span><b>Tab</b>Objetivo</span>
+             <span><b>V</b>Mapa</span>
+             <span><b>H</b>Fantasma</span>
+             <span><b>Esc/R</b>Pausa/Rein.</span>`;
+      }
+      const btnLaunch = document.getElementById('btn-launch');
+      if (btnLaunch) btnLaunch.innerHTML = useDS ? 'DESPEGAR [&#10005;] &middot; ACTIVAR AUDIO' : 'DESPEGAR &middot; ACTIVAR AUDIO';
+      const btnResume = document.getElementById('btn-resume');
+      if (btnResume) btnResume.innerHTML = useDS ? 'CONTINUAR [OPTIONS]' : 'CONTINUAR [ESC]';
+      const btnRestart = document.getElementById('btn-pause-restart');
+      if (btnRestart) btnRestart.innerHTML = useDS ? 'REINICIAR [CREATE]' : 'REINICIAR [R]';
+      const btnReplay = document.getElementById('btn-finish-replay');
+      if (btnReplay) btnReplay.innerHTML = useDS ? 'OTRA VUELTA [&#10005; / CREATE]' : 'OTRA VUELTA [R]';
+      const btnFree = document.getElementById('btn-finish-free');
+      if (btnFree) btnFree.innerHTML = useDS ? 'VUELO LIBRE [&#9675; / OPTIONS]' : 'VUELO LIBRE [ESC]';
+    }
+
+    function updateGamepadState(gp, notifyToast = false) {
+      const wasConn = gamepadState.connected;
+      const isConn = Boolean(gp && gp.connected);
+      const isDS = isConn ? detectDualSense(gp) : gamepadState.isDualSense;
+      gamepadState.connected = isConn;
+      gamepadState.isDualSense = isConn ? isDS : false;
+      gamepadState.activeGamepadIndex = isConn ? (gp.index ?? 0) : -1;
+      gamepadState.name = isConn ? (isDS ? 'DualSense' : 'Mando estándar') : '';
+
+      if (hudGamepadEl) {
+        hudGamepadEl.classList.toggle('active', isConn);
+        hudGamepadEl.textContent = isDS ? 'DUALSENSE' : 'MANDO';
+      }
+      if (startGamepadPill) {
+        startGamepadPill.classList.toggle('hidden', !isConn);
+        startGamepadPill.innerHTML = isDS
+          ? '&#9651; &#9675; &#10005; &#9633; &nbsp;DUALSENSE CONECTADO &middot; PULSA [&#10005;] O [OPTIONS]'
+          : 'MANDO ESTÁNDAR CONECTADO &middot; PULSA [&#10005;/A] O [OPTIONS/START]';
+      }
+      renderControlHints();
+      if (notifyToast && isConn !== wasConn) {
+        showGamepadToast(
+          isConn ? (isDS ? 'DualSense conectado' : 'Mando conectado') : (isDS ? 'DualSense desconectado' : 'Mando desconectado'),
+          isDS
+        );
+      }
+    }
+
+    // Vibración háptica dual-rumble segura con criterio (nunca vibra sin parar; silenciosa si el navegador no la soporta)
+    let lastHapticTs = 0;
+    function triggerHaptic(weakMag = 0.35, strongMag = 0.25, durationMs = 110, minGapMs = 60) {
+      if (!gamepadState.connected) return;
+      const now = performance.now();
+      if (now - lastHapticTs < minGapMs) return;
+      try {
+        const list = navigator.getGamepads ? navigator.getGamepads() : [];
+        const gp = list[gamepadState.activeGamepadIndex] || Array.from(list).find(g => g && g.connected);
+        const act = gp && gp.vibrationActuator;
+        if (act && typeof act.playEffect === 'function') {
+          lastHapticTs = now;
+          act.playEffect('dual-rumble', {
+            startDelay: 0,
+            duration: durationMs,
+            weakMagnitude: THREE.MathUtils.clamp(weakMag, 0, 1),
+            strongMagnitude: THREE.MathUtils.clamp(strongMag, 0, 1)
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    window.addEventListener('gamepadconnected', (e) => {
+      updateGamepadState(e.gamepad, true);
+      triggerHaptic(0.32, 0.18, 95, 0);
+    });
+    window.addEventListener('gamepaddisconnected', () => updateGamepadState(null, true));
+
+    // Curva suave no lineal con zona muerta ajustable: precisión fina en el centro + autoridad total al tope!
+    function curveStick(v, deadzone) {
+      const av = Math.abs(v);
+      if (av <= deadzone) return 0;
+      const norm = (av - deadzone) / Math.max(0.05, 1.0 - deadzone);
+      return Math.sign(v) * (0.42 * norm + 0.58 * norm * norm);
+    }
+
+    function pollGamepad(dt = 0.016) {
+      if (gamepadState.toastTimer > 0) {
+        gamepadState.toastTimer -= dt;
+        if (gamepadState.toastTimer <= 0 && gamepadToastEl) gamepadToastEl.classList.remove('visible');
+      }
       const list = navigator.getGamepads ? navigator.getGamepads() : [];
       let gp = null;
       for (let i = 0; i < list.length; i++) {
-        if (list[i] && list[i].connected) { gp = list[i]; break; }
+        if (list[i] && list[i].connected) {
+          gp = list[i];
+          if (detectDualSense(gp)) break;
+        }
       }
       if (!gp) {
-        if (gamepadState.connected) updateGamepadIndicator(false);
+        if (gamepadState.connected) updateGamepadState(null, true);
         gamepadState.pitch = gamepadState.yaw = gamepadState.roll = 0;
+        gamepadState.strafeX = gamepadState.strafeY = 0;
         gamepadState.throttleUp = gamepadState.throttleDown = 0;
         gamepadState.boost = false;
+        gamepadState.wasBoosting = false;
         return;
       }
-      if (!gamepadState.connected) updateGamepadIndicator(true);
+      if (!gamepadState.connected) updateGamepadState(gp, true);
 
-      const dz = (v) => (Math.abs(v) < 0.14 ? 0 : (v - Math.sign(v) * 0.14) / 0.86);
+      const dz = gamepadState.deadzone;
       const ax = gp.axes || [];
-      gamepadState.yaw   = -dz(ax[0] || 0);
-      gamepadState.pitch = -dz(ax[1] || 0);
-      gamepadState.roll  =  dz(ax[2] || 0);
+      gamepadState.yaw     = -curveStick(ax[0] || 0, dz); // Stick izq X: guiñada
+      gamepadState.pitch   = -curveStick(ax[1] || 0, dz); // Stick izq Y: cabeceo
+      gamepadState.roll    =  curveStick(ax[2] || 0, dz); // Stick der X: alabeo 360°
+      gamepadState.strafeY = -curveStick(ax[3] || 0, dz); // Stick der Y: desplazamiento vertical fino
 
       const btn = (idx) => Boolean(gp.buttons?.[idx]?.pressed);
       const val = (idx) => gp.buttons?.[idx]?.value || 0;
@@ -6517,27 +7165,44 @@
         return fired;
       };
 
-      gamepadState.throttleUp   = val(7); // RT
-      gamepadState.throttleDown = val(6); // LT
-      gamepadState.boost        = btn(0) || btn(4); // A o LB
+      // Gatillos analógicos R2 (7) y L2 (6), y bumpers L1 (4) / R1 (5) para strafe lateral
+      gamepadState.throttleUp   = val(7);
+      gamepadState.throttleDown = val(6);
+      gamepadState.strafeX      = (btn(4) ? 1 : 0) - (btn(5) ? 1 : 0); // +X babor (L1 izq), -X estribor (R1 der)
+      gamepadState.boost        = btn(0); // ✕ Equis
 
-      const pStart = justPressed(9);
-      const pA     = justPressed(0);
-      const pWings = justPressed(2) || justPressed(5); // X o RB
-      const pGear  = justPressed(1) || justPressed(13); // B o D-pad Abajo
-      const pCam   = justPressed(3); // Y
+      const pCross    = justPressed(0);  // ✕ Equis: Boost / Confirmar
+      const pCircle   = justPressed(1);  // ○ Círculo: Tren de aterrizaje
+      const pSquare   = justPressed(2);  // □ Cuadrado: Alas X / Crucero
+      const pTriangle = justPressed(3);  // △ Triángulo: Cámara
+      const pCreate   = justPressed(8);  // Create / Share: Reiniciar circuito
+      const pOptions  = justPressed(9);  // Options: Pausa / Reanudar
+      const pDUp      = justPressed(12); // Cruceta Arriba: Subir crucero fijado
+      const pDDown    = justPressed(13); // Cruceta Abajo: Bajar crucero fijado
+      const pDLeft    = justPressed(14); // Cruceta Izquierda: Objetivo anterior
+      const pDRight   = justPressed(15); // Cruceta Derecha: Objetivo siguiente
+      // Botón PS (16): sin función por diseño
+      const pTouchpad = gp.buttons && gp.buttons.length > 17 ? justPressed(17) : false; // Touchpad: Mapa táctico
 
       if (flight.gameState === 'start') {
-        if (pStart || pA) launchGame(true);
+        if (pOptions || pCross) launchGame(true);
       } else if (flight.gameState === 'finished') {
-        if (pStart || pA) { resetCourseAndShip(); setGameState('playing'); }
+        if (pCross || pCreate) { resetCourseAndShip(); setGameState('playing'); }
+        else if (pCircle || pOptions) setGameState('playing');
       } else if (flight.gameState === 'paused') {
-        if (pStart) setGameState('playing');
+        if (pOptions || pCircle) setGameState('playing');
+        else if (pCreate) { resetCourseAndShip(); setGameState('playing'); }
       } else if (flight.gameState === 'playing') {
-        if (pStart && !isStaticMode) setGameState('paused');
-        if (pWings) triggerWingToggle();
-        if (pGear)  triggerGearToggle();
-        if (pCam)   cycleCameraMode();
+        if (pOptions && !isStaticMode) setGameState('paused');
+        if (pCreate)  resetCourseAndShip();
+        if (pSquare)  triggerWingToggle();
+        if (pCircle)  triggerGearToggle();
+        if (pTriangle) cycleCameraMode();
+        if (pDUp)     adjustCruiseSpeed(0.25);
+        if (pDDown)   adjustCruiseSpeed(-0.25);
+        if (pDLeft)   cycleTrackedTarget(-1);
+        if (pDRight)  cycleTrackedTarget(1);
+        if (pTouchpad) toggleRadarSize();
       }
     }
 
@@ -6587,6 +7252,7 @@
           flight.wingsMoving = false;
           flight.wingsMovingGlow = 0.0;
           sound.playLockClick(false);
+          triggerHaptic(0.24, 0.16, 70, 50);
           if (!isStaticMode) flight.angVel.x += flight.wingsTarget > 0.5 ? -0.06 : 0.06;
         }
       } else if (forcedMovingGlow !== null) {
@@ -6647,27 +7313,58 @@
       const accelRate      = THREE.MathUtils.lerp(135, 165, isX);
       const agilityScale   = THREE.MathUtils.lerp(0.76, 1.18, isX); // Modo X: más ágil en giros y alabeo!
 
-      // Entradas de aceleración y boost (teclado + táctil + gatillos de gamepad!)
-      const accelUpAmt   = (keys.KeyW || keys.ShiftLeft || keys.ShiftRight || touchState.thrust) ? 1.0 : gamepadState.throttleUp;
-      const accelDownAmt = (keys.KeyS || keys.ControlLeft || keys.ControlRight) ? 1.0 : gamepadState.throttleDown;
-      if (accelUpAmt > 0.05)   flight.throttle = Math.min(1.0, flight.throttle + dt * 0.72 * accelUpAmt);
-      if (accelDownAmt > 0.05) flight.throttle = Math.max(-0.25, flight.throttle - dt * 0.92 * accelDownAmt);
+      // Entradas de aceleración y boost (teclado + táctil + R2/L2 analógicos del DualSense + crucero fijado!)
+      const kbUp   = (keys.KeyW || keys.ShiftLeft || keys.ShiftRight || touchState.thrust) ? 1.0 : 0.0;
+      const kbDown = (keys.KeyS || keys.ControlLeft || keys.ControlRight) ? 1.0 : 0.0;
+      if (kbUp > 0.05) {
+        flight.throttle = Math.min(1.0, flight.throttle + dt * 0.72 * kbUp);
+      } else if (kbDown > 0.05) {
+        flight.throttle = Math.max(-0.25, flight.throttle - dt * 0.92 * kbDown);
+        if (flight.throttle <= 0.02) flight.cruisePreset = 0.0;
+      } else if (gamepadState.connected && (gamepadState.throttleUp > 0.04 || gamepadState.throttleDown > 0.04)) {
+        // R2 analógico progresivo según presión (sobre crucero fijado); L2 freno/reversa suave!
+        if (gamepadState.throttleDown > 0.08) {
+          const brakeTarget = Math.max(-0.25, flight.cruisePreset - gamepadState.throttleDown * 1.15);
+          flight.throttle = THREE.MathUtils.lerp(flight.throttle, brakeTarget, Math.min(1, dt * 7.5));
+          if (gamepadState.throttleDown > 0.65) flight.cruisePreset = 0.0;
+        } else {
+          const analogTarget = Math.max(flight.cruisePreset, gamepadState.throttleUp);
+          flight.throttle = THREE.MathUtils.lerp(flight.throttle, analogTarget, Math.min(1, dt * 6.5));
+        }
+      } else if (gamepadState.connected && flight.cruisePreset > 0.0) {
+        flight.throttle = THREE.MathUtils.lerp(flight.throttle, flight.cruisePreset, Math.min(1, dt * 4.5));
+      }
 
       const wantBoost = (keys.Space || touchState.boost || gamepadState.boost) && flight.boostEnergy > 0.06;
       if (wantBoost) {
         flight.boostActive = THREE.MathUtils.lerp(flight.boostActive, 1.0, Math.min(1, dt * 7.0));
         flight.boostEnergy = Math.max(0.0, flight.boostEnergy - dt * 0.28);
         flight.throttle = Math.max(flight.throttle, 0.85);
+        // Háptica creciente controlada al acelerar en boost (nunca continua sin límite!)
+        if (!gamepadState.wasBoosting) {
+          triggerHaptic(0.55, 0.42, 130, 40);
+          gamepadState.boostRumbleAccum = 0;
+        } else {
+          gamepadState.boostRumbleAccum += dt;
+          if (gamepadState.boostRumbleAccum >= 0.17) {
+            gamepadState.boostRumbleAccum = 0;
+            const grow = 0.18 + 0.36 * flight.boostActive;
+            triggerHaptic(grow, grow * 0.65, 110, 120);
+          }
+        }
+        gamepadState.wasBoosting = true;
       } else {
         flight.boostActive = THREE.MathUtils.lerp(flight.boostActive, 0.0, Math.min(1, dt * 4.5));
         flight.boostEnergy = Math.min(1.0, flight.boostEnergy + dt * 0.16);
+        gamepadState.wasBoosting = false;
       }
 
-      // Entradas de cabeceo, guiñada, alabeo y lateral (teclado + ratón + táctil + gamepad)
+      // Entradas de cabeceo, guiñada, alabeo, lateral (Q/E + L1/R1) y vertical fino (Stick Der Y)
       let pitchIn = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0) + gamepadState.pitch;
       let yawIn   = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0) + gamepadState.yaw;
       const rollIn = THREE.MathUtils.clamp((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + gamepadState.roll, -1, 1);
-      const strafeIn = (keys.KeyQ ? 1 : 0) - (keys.KeyE ? 1 : 0);
+      const strafeIn = THREE.MathUtils.clamp((keys.KeyQ ? 1 : 0) - (keys.KeyE ? 1 : 0) + gamepadState.strafeX, -1, 1);
+      const vertStrafeIn = THREE.MathUtils.clamp(gamepadState.strafeY, -1, 1);
 
       if (mouseSteer.active && flight.camMode !== 'orbit') {
         yawIn   += -mouseSteer.x * 1.05;
@@ -6684,11 +7381,22 @@
       flight.steerYaw   = THREE.MathUtils.lerp(flight.steerYaw, yawIn, Math.min(1, dt * 8));
       flight.steerRoll  = THREE.MathUtils.lerp(flight.steerRoll, rollIn, Math.min(1, dt * 8));
       flight.strafeInput = THREE.MathUtils.lerp(flight.strafeInput, strafeIn, Math.min(1, dt * 7));
+      flight.verticalStrafeInput = THREE.MathUtils.lerp(flight.verticalStrafeInput, vertStrafeIn, Math.min(1, dt * 7));
+
+      // Clima espacial: tormenta de micrometeoritos -> turbulencia suave y controlable!
+      const stormDist = flight.pos.distanceTo(SPACE_WEATHER.center);
+      const stormInt = THREE.MathUtils.clamp((SPACE_WEATHER.outerRadius - stormDist) / Math.max(1, SPACE_WEATHER.outerRadius - SPACE_WEATHER.coreRadius), 0, 1);
+      flight.stormIntensity = stormInt;
+      SPACE_WEATHER.intensity = stormInt;
+      const turbPitch = stormInt * (Math.sin(t * 6.3) * 0.14 + Math.cos(t * 11.7) * 0.08);
+      const turbYaw   = stormInt * (Math.cos(t * 5.1) * 0.12 + Math.sin(t * 9.8) * 0.07);
+      const turbRoll  = stormInt * (Math.sin(t * 7.9) * 0.24);
+      if (stormInt > 0.25) flight.shakeAmp = Math.max(flight.shakeAmp, stormInt * 0.16);
 
       // Alabeo coordinado sutil al virar + control total de loopings y toneles sin límites!
-      const targetPitchRate = pitchIn * 1.45 * agilityScale;
-      const targetYawRate   = yawIn   * 1.22 * agilityScale;
-      const targetRollRate  = (rollIn * 2.15 - yawIn * 0.48) * agilityScale;
+      const targetPitchRate = pitchIn * 1.45 * agilityScale + turbPitch;
+      const targetYawRate   = yawIn   * 1.22 * agilityScale + turbYaw;
+      const targetRollRate  = (rollIn * 2.15 - yawIn * 0.48) * agilityScale + turbRoll;
 
       const angResp = Math.min(1, dt * 5.2);
       flight.angVel.x = THREE.MathUtils.lerp(flight.angVel.x, targetPitchRate, angResp);
@@ -6706,10 +7414,12 @@
       _vUp.set(0, 1, 0).applyQuaternion(flight.quat);
       _vLeft.set(1, 0, 0).applyQuaternion(flight.quat);
 
-      // Empuje progresivo + deriva suave con inercia realista
+      // Empuje progresivo + deriva suave + strafe lateral (L1/R1, Q/E) + vertical fino (Stick Der Y)
       const targetSpeed = Math.max(0, flight.throttle) * maxCruiseSpeed + flight.boostActive * (maxBoostSpeed - maxCruiseSpeed);
       const brakePush = flight.throttle < 0 ? flight.throttle * 95 : 0;
-      _tmpV.copy(_vFwd).multiplyScalar(targetSpeed + brakePush).addScaledVector(_vLeft, flight.strafeInput * 58);
+      _tmpV.copy(_vFwd).multiplyScalar(targetSpeed + brakePush)
+        .addScaledVector(_vLeft, flight.strafeInput * 58)
+        .addScaledVector(_vUp, flight.verticalStrafeInput * 36);
 
       // Inercia y deriva al girar: menor tasa de alineación lateral para sentir masa real
       const velBlend = 1.0 - Math.exp(-dt * (accelRate / 120.0 + flight.boostActive * 1.4));
@@ -6743,6 +7453,7 @@
           if (flight.bumpCooldown <= 0) {
             flight.bumpCooldown = 0.55;
             sound.playBump();
+            triggerHaptic(0.85, 0.90, 220, 40);
             showBanner('DESVÍO DE ESCUDO', 'IMPACTO SUAVE CON ASTEROIDE', 1.4);
           }
         }
@@ -6769,35 +7480,103 @@
         }
       }
 
-      // Comprobación de paso por puertas de ruta (en orden!)
+      // Comprobación de paso por puertas de ruta, anillos de precisión (-2.5 s) y grabación de fantasma!
       if (!flight.courseFinished) {
         if (flight.vel.length() > 8 && !flight.courseStarted && flight.pos.length() > 25) {
           flight.courseStarted = true;
         }
-        if (flight.courseStarted) flight.courseTimer += dt;
+        if (flight.courseStarted) {
+          flight.courseTimer += dt;
+          // Grabación compacta de la trayectoria para el modo contrarreloj fantasma (cada 0.15 s)
+          ghostRecorder.sampleAccum += dt;
+          if (ghostRecorder.sampleAccum >= 0.15 && ghostRecorder.currentSamples.length < 750) {
+            ghostRecorder.sampleAccum = 0;
+            const r1 = n => Math.round(n * 10) / 10;
+            const r3 = n => Math.round(n * 1000) / 1000;
+            ghostRecorder.currentSamples.push([
+              Math.round(flight.courseTimer * 100) / 100,
+              r1(flight.pos.x), r1(flight.pos.y), r1(flight.pos.z),
+              r3(flight.quat.x), r3(flight.quat.y), r3(flight.quat.z), r3(flight.quat.w),
+              Math.round(flight.wingsProgress * 100) / 100
+            ]);
+          }
+        }
+
+        // Anillos de precisión opcionales (-2.5 s de bonificación si cruzas por el centro!)
+        for (let i = 0; i < precisionRings.length; i++) {
+          const pr = precisionRings[i];
+          if (!pr.passed && flight.pos.distanceTo(pr.pos) < pr.radius + 3.2) {
+            pr.passed = true;
+            pr.coreRing.material = precisionDoneMat;
+            flight.precisionCount++;
+            flight.precisionBonusTotal += pr.bonusSec;
+            flight.courseTimer = Math.max(0, flight.courseTimer - pr.bonusSec);
+            sound.playChime(740, 1180, 0.28);
+            triggerHaptic(0.68, 0.34, 145, 30);
+            showBanner(`ANILLO DE PRECISIÓN · -${pr.bonusSec.toFixed(1)} S`, `BONIFICACIÓN APLICADA · ${flight.precisionCount} / ${precisionRings.length} COMPLETADOS`, 2.0);
+          }
+        }
 
         const gCur = gates[flight.nextGateIdx];
         if (gCur && flight.pos.distanceTo(gCur.pos) < gCur.radius + 7.5) {
           gCur.passed = true;
           gCur.innerRing.material = gateDoneMat;
+          const gateSplitIdx = flight.nextGateIdx;
+          ghostRecorder.currentSplits[gateSplitIdx] = Math.round(flight.courseTimer * 100) / 100;
+          let deltaLabel = '';
+          if (ghostRecorder.best && Array.isArray(ghostRecorder.best.splits) && Number.isFinite(ghostRecorder.best.splits[gateSplitIdx])) {
+            const delta = flight.courseTimer - ghostRecorder.best.splits[gateSplitIdx];
+            flight.ghostDelta = delta;
+            flight.ghostDeltaTimer = 4.5;
+            deltaLabel = ` · ${delta <= 0 ? '' : '+'}${delta.toFixed(1)} S VS FANTASMA`;
+          }
           flight.nextGateIdx++;
           flight.courseStarted = true;
           sound.playChime(540 + flight.nextGateIdx * 35, 860 + flight.nextGateIdx * 40, 0.30);
+          triggerHaptic(0.45, 0.26, 115, 30);
           if (flight.nextGateIdx >= gates.length) {
             flight.courseFinished = true;
             const isNewRecord = flight.bestTime === null || flight.courseTimer < flight.bestTime;
             if (isNewRecord) {
               flight.bestTime = flight.courseTimer;
               saveBestTime(flight.bestTime);
+              if (ghostRecorder.currentSamples.length >= 2) {
+                ghostRecorder.best = {
+                  time: Math.round(flight.courseTimer * 100) / 100,
+                  splits: ghostRecorder.currentSplits.slice(),
+                  samples: ghostRecorder.currentSamples.slice()
+                };
+                saveGhost(ghostRecorder.best);
+              }
             }
             flight.lastRunNewRecord = isNewRecord;
             sound.playChime(660, 1040, 0.55);
+            triggerHaptic(0.75, 0.65, 320, 0);
             setGameState('finished');
           } else {
             gates[flight.nextGateIdx].innerRing.material = gateActiveMat;
-            showBanner(`PUERTA ${flight.nextGateIdx} / ${gates.length}`, `TIEMPO PARCIAL · ${formatTime(flight.courseTimer)}`, 1.7);
+            showBanner(`PUERTA ${flight.nextGateIdx} / ${gates.length}`, `TIEMPO PARCIAL · ${formatTime(flight.courseTimer)}${deltaLabel}`, 2.0);
           }
         }
+      }
+
+      // Descubrimiento automático de Puntos de Interés cercanos (Modo libre y exploración!)
+      let closestPoi = null;
+      let closestPoiDist = Infinity;
+      for (const poi of POIS) {
+        const d = flight.pos.distanceTo(poi.pos);
+        if (d < poi.triggerDist && d < closestPoiDist) {
+          closestPoiDist = d;
+          closestPoi = poi;
+        }
+      }
+      flight.activePoi = closestPoi ? { poi: closestPoi, dist: closestPoiDist, newlyFound: false } : null;
+      if (closestPoi && !discoveredPois.has(closestPoi.id)) {
+        discoveredPois.add(closestPoi.id);
+        saveDiscoveredPois();
+        flight.activePoi.newlyFound = true;
+        sound.playChime(620, 920, 0.32);
+        triggerHaptic(0.36, 0.18, 120, 60);
       }
 
       // Posado suave y colisión sobre cualquiera de las plataformas orbitales (Aegis Spire y Helios Citadel!)
@@ -6823,7 +7602,8 @@
               flight.quat.setFromEuler(new THREE.Euler(0, yawFlat, 0, 'YXZ'));
               sound.playLockClick(true);
               sound.playChime(440, 660, 0.35);
-              showBanner(`ATERRIZAJE COMPLETADO · ${pad.stationName.toUpperCase()}`, 'PULSA [W] O [ESPACIO] PARA DESPEGAR DE NUEVO', 5.0);
+              triggerHaptic(0.42, 0.72, 200, 0);
+              showBanner(`ATERRIZAJE COMPLETADO · ${pad.stationName.toUpperCase()}`, gamepadState.connected ? 'PULSA [R2] O [✕] PARA DESPEGAR DE NUEVO' : 'PULSA [W] O [ESPACIO] PARA DESPEGAR DE NUEVO', 5.0);
             } else {
               flight.pos.y = pad.deckY + touchHeight + 0.85;
               if (flight.vel.y < 0) flight.vel.y = -flight.vel.y * 0.45 + 10;
@@ -7105,6 +7885,64 @@
         tr.geo.attributes.aAlpha.needsUpdate = true;
         tr.mat.uniforms.uIntensity.value = trailIntensity;
       }
+
+      // Rotación sutil de anillos de precisión opcionales
+      for (const pr of precisionRings) {
+        if (!pr.passed) pr.group.rotation.z = t * 0.45 + pr.index * 0.9;
+      }
+
+      // Clima espacial: lluvia de micrometeoritos diagonales en el corredor de tormenta!
+      const sInt = SPACE_WEATHER.intensity;
+      if (sInt > 0.01) {
+        const halfS = STORM_BOX * 0.5;
+        const driftX = -46 * t, driftY = -22 * t, driftZ = -68 * t;
+        const streakLen = 3.2 + sInt * 7.8;
+        const sxS = -0.52 * streakLen, syS = -0.26 * streakLen, szS = -0.81 * streakLen;
+        for (let i = 0; i < STORM_COUNT; i++) {
+          let px = stormBase[i * 3]     + driftX - cx;
+          let py = stormBase[i * 3 + 1] + driftY - cy;
+          let pz = stormBase[i * 3 + 2] + driftZ - cz;
+          px = ((((px + halfS) % STORM_BOX) + STORM_BOX) % STORM_BOX) - halfS + cx;
+          py = ((((py + halfS) % STORM_BOX) + STORM_BOX) % STORM_BOX) - halfS + cy;
+          pz = ((((pz + halfS) % STORM_BOX) + STORM_BOX) % STORM_BOX) - halfS + cz;
+          const o = i * 6;
+          stormLinePos[o]     = px;       stormLinePos[o + 1] = py;       stormLinePos[o + 2] = pz;
+          stormLinePos[o + 3] = px - sxS; stormLinePos[o + 4] = py - syS; stormLinePos[o + 5] = pz - szS;
+        }
+        stormGeo.attributes.position.needsUpdate = true;
+        stormMat.opacity = Math.min(0.86, sInt * 0.82);
+        stormStreaks.visible = true;
+      } else {
+        stormStreaks.visible = false;
+      }
+
+      // Nave fantasma holográfica semitransparente (interpolación suave de posición, rotación y alas en X!)
+      ghostHoloMat.uniforms.uTime.value = t;
+      const gBest = ghostRecorder.best;
+      if (flight.ghostEnabled && gBest && gBest.samples && gBest.samples.length >= 2 && flight.courseStarted && !flight.courseFinished && !isStaticMode) {
+        const samples = gBest.samples;
+        const gt = flight.courseTimer;
+        let idx = 0;
+        while (idx < samples.length - 2 && samples[idx + 1][0] < gt) idx++;
+        const s0 = samples[idx];
+        const s1 = samples[Math.min(samples.length - 1, idx + 1)];
+        const span = Math.max(1e-4, s1[0] - s0[0]);
+        const alpha = THREE.MathUtils.clamp((gt - s0[0]) / span, 0, 1);
+        ghostShip.root.position.set(
+          THREE.MathUtils.lerp(s0[1], s1[1], alpha),
+          THREE.MathUtils.lerp(s0[2], s1[2], alpha),
+          THREE.MathUtils.lerp(s0[3], s1[3], alpha)
+        );
+        _qStep.set(s0[4], s0[5], s0[6], s0[7]).normalize();
+        const q1 = new THREE.Quaternion(s1[4], s1[5], s1[6], s1[7]).normalize();
+        ghostShip.root.quaternion.copy(_qStep).slerp(q1, alpha);
+        const wProg = THREE.MathUtils.lerp(s0[8] ?? 1, s1[8] ?? 1, alpha);
+        const gAng = THREE.MathUtils.lerp(closedRad, openRad, wProg);
+        for (const gp of ghostShip.pivots) gp.pivot.rotation.z = gp.sx * gp.sy * gAng;
+        ghostShip.root.visible = gt <= samples[samples.length - 1][0] + 1.2;
+      } else if (!window.__kestrel._forceGhostVisible) {
+        ghostShip.root.visible = false;
+      }
     }
 
     // ---- ACTUALIZACIÓN DE HUD, BRÚJULA, MARCADOR DE PUERTA Y RADAR ----
@@ -7154,12 +7992,14 @@
           lhVelEl.textContent  = `VEL ${spd} M/S`;
           if (flight.landed) {
             lhTitleEl.textContent = `POSADA EN PLATAFORMA · ${stUpper}`;
-            lhHintEl.textContent  = 'PULSA [W] O [ESPACIO] PARA DESPEGAR';
+            lhHintEl.textContent  = gamepadState.connected ? 'PULSA [R2] O [✕] PARA DESPEGAR' : 'PULSA [W] O [ESPACIO] PARA DESPEGAR';
           } else {
             lhTitleEl.textContent = `APROXIMACIÓN GUIADA · ${stUpper}`;
+            const gearKey = gamepadState.connected ? '[○]' : '[G]';
+            const brakeKey = gamepadState.connected ? '[L2]' : '[S]';
             lhHintEl.textContent  = flight.gearProgress < 0.85
-              ? 'PULSA [G] PARA DESPLEGAR TREN · REDUCE A < 44 M/S'
-              : (spd >= 44 ? 'TREN LISTO · REDUCE VELOCIDAD CON [S] A < 44 M/S' : 'TREN Y VELOCIDAD ÓPTIMOS · DESCIENDE SOBRE EL ANILLO');
+              ? `PULSA ${gearKey} PARA DESPLEGAR TREN · REDUCE A < 44 M/S`
+              : (spd >= 44 ? `TREN LISTO · REDUCE VELOCIDAD CON ${brakeKey} A < 44 M/S` : 'TREN Y VELOCIDAD ÓPTIMOS · DESCIENDE SOBRE EL ANILLO');
           }
         } else {
           landingHudEl.classList.remove('visible');
@@ -7168,11 +8008,53 @@
 
       hudGatesEl.textContent = `${flight.nextGateIdx} / ${gates.length}`;
       hudTimerEl.textContent = formatTime(flight.courseTimer);
+      if (hudPrecisionEl) hudPrecisionEl.textContent = `${flight.precisionCount} / ${precisionRings.length}`;
+      if (hudPoisEl) hudPoisEl.textContent = `${discoveredPois.size} / ${POIS.length}`;
       syncRecordUI();
+
+      // Delta en vivo contra nave fantasma en barra superior
+      if (flight.ghostDeltaTimer > 0) flight.ghostDeltaTimer -= dt;
+      if (hudDeltaEl) {
+        if (flight.ghostDelta !== null && (flight.ghostDeltaTimer > 0 || window.__kestrel._forceGhostVisible)) {
+          const sign = flight.ghostDelta <= 0 ? '' : '+';
+          hudDeltaEl.textContent = `${sign}${flight.ghostDelta.toFixed(1)} S`;
+          hudDeltaEl.className = flight.ghostDelta <= 0 ? 'ahead' : 'behind';
+        } else {
+          hudDeltaEl.className = 'hidden';
+        }
+      }
+
+      // Alerta de clima espacial (tormenta de micrometeoritos)
+      if (weatherAlertEl) {
+        const sPct = Math.round(flight.stormIntensity * 100);
+        if (sPct >= 10 && flight.camMode !== 'orbit') {
+          weatherAlertEl.classList.add('visible');
+          weatherAlertEl.innerHTML = `&#9889; TORMENTA DE MICROMETEORITOS &middot; TURBULENCIA ACTIVA &middot; ${sPct}%`;
+        } else {
+          weatherAlertEl.classList.remove('visible');
+        }
+      }
+
+      // Ficha de Punto de Interés cercano (modo libre y exploración!)
+      if (poiCardEl) {
+        if (flight.activePoi && flight.camMode !== 'orbit' && flight.gameState === 'playing') {
+          const { poi, dist, newlyFound } = flight.activePoi;
+          poiCardEl.classList.add('visible');
+          poiCatEl.textContent = poi.cat;
+          poiStatusEl.textContent = newlyFound ? '★ NUEVO DESCUBRIMIENTO' : 'DESCUBIERTO';
+          poiNameEl.textContent = poi.name;
+          poiDescEl.textContent = poi.desc;
+          poiDistEl.textContent = `DIST ${Math.round(dist)} M`;
+          poiCountEl.textContent = `DESCUBIERTOS ${discoveredPois.size} / ${POIS.length}`;
+        } else {
+          poiCardEl.classList.remove('visible');
+        }
+      }
 
       // Nombre dinámico del sector más cercano
       let sectorName = 'SECTOR AURELIA';
-      if (flight.pos.distanceTo(stationsData[1].pos) < 300) sectorName = 'ESTACIÓN HELIOS CITADEL';
+      if (flight.stormIntensity > 0.25) sectorName = 'TORMENTA DE MICROMETEORITOS';
+      else if (flight.pos.distanceTo(stationsData[1].pos) < 300) sectorName = 'ESTACIÓN HELIOS CITADEL';
       else if (flight.pos.distanceTo(stationsData[0].pos) < 280) sectorName = 'ESTACIÓN AEGIS SPIRE';
       else if (flight.pos.z > 550 && flight.pos.z < 1400) sectorName = 'CINTURÓN DE ASTEROIDES';
       else if (flight.pos.distanceTo(planetsData[0].pos) < 760) sectorName = 'ÓRBITA DE AURELIA';
@@ -7189,11 +8071,22 @@
         steeringPipEl.style.opacity = '0.0';
       }
 
-      // Marcador de siguiente puerta proyectado en pantalla
+      // Marcador proyectado en pantalla: siguiente puerta del circuito o POI fijado (Cruceta ◀/▶ o Tab!)
       const curGate = gates[flight.nextGateIdx];
-      if (curGate && !flight.courseFinished && flight.camMode !== 'orbit') {
+      let targetPos = null;
+      let targetText = '';
+      if (flight.targetIdx >= 0 && POIS[flight.targetIdx]) {
+        const poi = POIS[flight.targetIdx];
+        targetPos = poi.pos;
+        const distM = Math.round(flight.pos.distanceTo(poi.pos));
+        targetText = `POI · ${poi.name.toUpperCase()} · ${distM} M`;
+      } else if (curGate && !flight.courseFinished) {
+        targetPos = curGate.pos;
         const distM = Math.round(flight.pos.distanceTo(curGate.pos));
-        _projV.copy(curGate.pos).project(camera);
+        targetText = `PUERTA ${String(curGate.index + 1).padStart(2, '0')} · ${distM} M`;
+      }
+      if (targetPos && flight.camMode !== 'orbit') {
+        _projV.copy(targetPos).project(camera);
         const behind = _projV.z > 1.0;
         let sx = (_projV.x * 0.5 + 0.5) * window.innerWidth;
         let sy = (-_projV.y * 0.5 + 0.5) * window.innerHeight;
@@ -7204,7 +8097,7 @@
         wpMarkerEl.style.left = `${sx}px`;
         wpMarkerEl.style.top  = `${sy}px`;
         wpMarkerEl.style.opacity = '0.92';
-        wpLabelEl.textContent = `PUERTA ${String(curGate.index + 1).padStart(2, '0')} · ${distM} M`;
+        wpLabelEl.textContent = targetText;
       } else {
         wpMarkerEl.style.opacity = '0.0';
       }
@@ -7234,49 +8127,82 @@
         }
       }
 
-      // Radar circular inferior derecha (planetas, estaciones, asteroides cercanos y siguiente puerta!)
-      const R = 69;
-      radarCtx.clearRect(0, 0, 138, 138);
-      radarCtx.strokeStyle = 'rgba(62, 212, 255, 0.20)';
+      // Radar circular / Mapa táctico ampliado (Touchpad DualSense o tecla [V]!)
+      const W_RAD = radarCanvas.width;
+      const R = W_RAD * 0.5;
+      const isBig = flight.radarExpanded;
+      radarCtx.clearRect(0, 0, W_RAD, W_RAD);
+      radarCtx.strokeStyle = 'rgba(62, 212, 255, 0.22)';
       radarCtx.lineWidth = 1;
-      for (const rr of [22, 44, 66]) {
-        radarCtx.beginPath(); radarCtx.arc(R, R, rr, 0, Math.PI * 2); radarCtx.stroke();
+      for (const frac of [0.32, 0.64, 0.95]) {
+        radarCtx.beginPath(); radarCtx.arc(R, R, R * frac, 0, Math.PI * 2); radarCtx.stroke();
       }
       radarCtx.beginPath();
-      radarCtx.moveTo(R, 4); radarCtx.lineTo(R, 134);
-      radarCtx.moveTo(4, R); radarCtx.lineTo(134, R);
+      radarCtx.moveTo(R, 4); radarCtx.lineTo(R, W_RAD - 4);
+      radarCtx.moveTo(4, R); radarCtx.lineTo(W_RAD - 4, R);
       radarCtx.stroke();
 
       const invQ = flight.quat.clone().invert();
-      const radarRange = 1600;
-      const plotRel = (worldPos, color, radiusPx, ring = false) => {
+      const radarRange = isBig ? 3800 : 1600;
+      const padEdge = isBig ? 22 : 10;
+      const placedLabels = [];
+      const plotRel = (worldPos, color, radiusPx, ring = false, label = '') => {
         _tmpV.subVectors(worldPos, flight.pos).applyQuaternion(invQ);
-        // En la nave: +Z adelante (arriba en radar = -y), +X izquierda (izquierda en radar = -x)!
-        const rx = -(_tmpV.x / radarRange) * (R - 7);
-        const ry = -(_tmpV.z / radarRange) * (R - 7);
+        const rx = -(_tmpV.x / radarRange) * (R - padEdge);
+        const ry = -(_tmpV.z / radarRange) * (R - padEdge);
         const d = Math.hypot(rx, ry);
-        const scale = d > (R - 7) ? (R - 7) / d : 1.0;
+        const scale = d > (R - padEdge) ? (R - padEdge) / d : 1.0;
         const px = R + rx * scale, py = R + ry * scale;
         radarCtx.fillStyle = color;
         radarCtx.strokeStyle = color;
         radarCtx.beginPath();
         radarCtx.arc(px, py, radiusPx, 0, Math.PI * 2);
         if (ring) radarCtx.stroke(); else radarCtx.fill();
+        if (label && isBig) {
+          let lx = px;
+          let ly = py - radiusPx - 5;
+          if (ly < 15) ly = py + radiusPx + 11;
+          // Evita solapamiento de etiquetas en el mapa táctico ampliado (hasta 3 pasadas)!
+          for (let pass = 0; pass < 3; pass++) {
+            for (const prev of placedLabels) {
+              if (Math.abs(lx - prev[0]) < 52 && Math.abs(ly - prev[1]) < 12) {
+                ly = prev[1] + (ly >= prev[1] ? 12 : -12);
+              }
+            }
+          }
+          lx = THREE.MathUtils.clamp(lx, 26, W_RAD - 26);
+          ly = THREE.MathUtils.clamp(ly, 13, W_RAD - 8);
+          placedLabels.push([lx, ly]);
+          radarCtx.font = '9px system-ui, sans-serif';
+          radarCtx.textAlign = 'center';
+          radarCtx.fillStyle = 'rgba(210, 240, 255, 0.90)';
+          radarCtx.fillText(label, lx, ly);
+        }
+        return [px, py];
       };
 
+      // Zona de tormenta espacial (círculo ámbar translúcido en radar!)
+      {
+        const [sx, sy] = plotRel(SPACE_WEATHER.center, 'rgba(255, 192, 92, 0.42)', Math.max(6, (SPACE_WEATHER.outerRadius / radarRange) * (R - 10)), true, 'TORMENTA');
+        radarCtx.fillStyle = 'rgba(255, 182, 72, 0.08)';
+        radarCtx.beginPath();
+        radarCtx.arc(sx, sy, Math.max(6, (SPACE_WEATHER.outerRadius / radarRange) * (R - 10)), 0, Math.PI * 2);
+        radarCtx.fill();
+      }
       // Asteroides cercanos
       for (let i = 0; i < asteroidsData.length; i += 2) {
         const a = asteroidsData[i];
         if (a.pos.distanceToSquared(flight.pos) < radarRange * radarRange) {
-          plotRel(a.pos, 'rgba(150, 178, 205, 0.48)', 1.3);
+          plotRel(a.pos, 'rgba(150, 178, 205, 0.44)', 1.3);
         }
       }
-      // Planetas, estaciones y ambas plataformas de aterrizaje
-      for (const pl of planetsData) plotRel(pl.pos, 'rgba(116, 198, 255, 0.72)', 4.2, true);
-      for (const st of stationsData) plotRel(st.pos, 'rgba(210, 240, 255, 0.85)', 2.6);
+      // Planetas, estaciones, plataformas, anillos de precisión y nave fantasma!
+      for (const pl of planetsData) plotRel(pl.pos, 'rgba(116, 198, 255, 0.78)', isBig ? 5.2 : 4.2, true, pl.name.toUpperCase());
+      for (const st of stationsData) plotRel(st.pos, 'rgba(210, 240, 255, 0.88)', 2.8, false, st.name.split(' ')[0].toUpperCase());
       for (const pad of landingPads) plotRel(pad.pos, '#96f6ff', 3.0, true);
-      // Siguiente puerta destacada en cian brillante
-      if (curGate && !flight.courseFinished) plotRel(curGate.pos, '#54ebff', 3.4);
+      for (const pr of precisionRings) if (!pr.passed) plotRel(pr.pos, '#ffc864', 2.4, true);
+      if (ghostShip.root.visible) plotRel(ghostShip.root.position, '#6ef7d2', 3.2);
+      if (curGate && !flight.courseFinished) plotRel(curGate.pos, '#54ebff', 3.6);
 
       // Triángulo central de la nave
       radarCtx.fillStyle = '#e8fbff';
@@ -7299,7 +8225,18 @@
     window.__kestrel.setupScenario = (name) => {
       scenarioForceSpeed = null;
       forcedMovingGlow = null;
+      window.__kestrel._forceGhostVisible = false;
+      ghostShip.root.visible = false;
       flight.landed = false;
+      flight.activePoi = null;
+      flight.stormIntensity = 0.0;
+      SPACE_WEATHER.intensity = 0.0;
+      flight.targetIdx = -1;
+      flight.ghostDelta = null;
+      flight.ghostDeltaTimer = 0.0;
+      flight.bannerTimer = 0.0;
+      bannerEl.classList.remove('visible');
+      bannerEl.innerHTML = '';
       flight.gearTarget = 0.0;
       flight.gearProgress = 0.0;
       applyLandingGearKinematics(0.0);
@@ -7554,6 +8491,121 @@
           shipRoot.updateMatrixWorld(true);
           updateWorldAndVFX(0.032, 11.0 + k * 0.032, 225);
         }
+      } else if (name === 'ghost_race') {
+        // Contrarreloj contra tu nave fantasma holográfica semitransparente con delta en vivo en el HUD!
+        flight.pos.set(18, 8, 255);
+        flight.quat.setFromEuler(new THREE.Euler(-0.04, 0.34, -0.18, 'YXZ'));
+        flight.vel.set(48, 12, 192);
+        flight.throttle = 0.92;
+        flight.boostActive = 0.45;
+        flight.boostEnergy = 0.84;
+        flight.nextGateIdx = 1; flight.courseFinished = false; flight.courseTimer = 9.4; flight.courseStarted = true;
+        flight.bestTime = 51.8;
+        flight.ghostDelta = -1.3;
+        flight.ghostDeltaTimer = 4.0;
+        window.__kestrel._forceGhostVisible = true;
+        for (let i = 0; i < gates.length; i++) gates[i].innerRing.material = i < 1 ? gateDoneMat : (i === 1 ? gateActiveMat : gateNextMat);
+        window.__kestrel.setWingState(1.0, 0.0);
+        // Nave fantasma holográfica ligeramente adelantada a la izquierda en plena trazada hacia Puerta 02!
+        ghostShip.root.visible = true;
+        ghostShip.root.position.set(29, 10.5, 286);
+        ghostShip.root.quaternion.setFromEuler(new THREE.Euler(-0.03, 0.36, -0.24, 'YXZ'));
+        for (const gp of ghostShip.pivots) gp.pivot.rotation.z = gp.sx * gp.sy * openRad;
+        camera.fov = 50; camera.updateProjectionMatrix();
+        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(flight.quat);
+        const up  = new THREE.Vector3(0, 1, 0).applyQuaternion(flight.quat);
+        scenarioForceSpeed = 198;
+        camera.position.copy(flight.pos).addScaledVector(fwd, -16.8).addScaledVector(up, 4.3);
+        camera.up.copy(up);
+        camera.lookAt(flight.pos.clone().addScaledVector(fwd, 32).addScaledVector(up, 1.2));
+        for (let k = 0; k < 18; k++) {
+          shipRoot.position.copy(flight.pos).addScaledVector(fwd, -(17 - k) * 1.2);
+          shipRoot.quaternion.copy(flight.quat);
+          shipRoot.updateMatrixWorld(true);
+          updateWorldAndVFX(0.032, 3.0 + k * 0.032, 198);
+        }
+        showBanner('PUERTA 01 / 10', 'TIEMPO PARCIAL · 00:09.4 · -1.3 S VS FANTASMA', 3.0);
+      } else if (name === 'poi_discovery') {
+        // Modo libre explorando Planeta Aurelia con ficha POI visible y registro de descubiertos!
+        flight.pos.set(-340, 145, 1340);
+        flight.quat.setFromEuler(new THREE.Euler(-0.08, -0.82, 0.22, 'YXZ'));
+        flight.vel.set(-110, 14, 105);
+        flight.throttle = 0.78;
+        flight.boostActive = 0.0;
+        flight.camMode = 'chase';
+        flight.targetIdx = 0; // Fijado en Planeta Aurelia
+        discoveredPois.add('aurelia');
+        discoveredPois.add('aegis');
+        discoveredPois.add('belt');
+        flight.activePoi = { poi: POIS[0], dist: Math.round(flight.pos.distanceTo(POIS[0].pos)), newlyFound: true };
+        window.__kestrel.setWingState(0.0, 0.0);
+        camera.fov = 48; camera.updateProjectionMatrix();
+        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(flight.quat);
+        const up  = new THREE.Vector3(0, 1, 0).applyQuaternion(flight.quat);
+        scenarioForceSpeed = 152;
+        camera.position.copy(flight.pos).addScaledVector(fwd, -16.8).addScaledVector(up, 4.1);
+        camera.up.copy(up);
+        camera.lookAt(flight.pos.clone().addScaledVector(fwd, 36).addScaledVector(up, 1.0));
+        for (let k = 0; k < 16; k++) {
+          shipRoot.position.copy(flight.pos).addScaledVector(fwd, -(15 - k) * 1.1);
+          shipRoot.quaternion.copy(flight.quat);
+          shipRoot.updateMatrixWorld(true);
+          updateWorldAndVFX(0.032, 7.0 + k * 0.032, 152);
+        }
+      } else if (name === 'precision_ring') {
+        // Enfilando el Anillo de Precisión dorado entre Puerta 01 y Puerta 02 (-2.5 s de bonificación!)
+        const pr0 = precisionRings[0];
+        pr0.passed = false; pr0.coreRing.material = precisionActiveMat;
+        const dir = new THREE.Vector3(135 - 0, 32 - 0, 485 - 225).normalize();
+        flight.pos.copy(pr0.pos).addScaledVector(dir, -46);
+        flight.quat.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
+        flight.vel.copy(dir).multiplyScalar(215);
+        flight.throttle = 0.94;
+        flight.boostActive = 0.55;
+        flight.boostEnergy = 0.78;
+        flight.precisionCount = 1;
+        flight.nextGateIdx = 1; flight.courseTimer = 11.2; flight.courseStarted = true;
+        for (let i = 0; i < gates.length; i++) gates[i].innerRing.material = i < 1 ? gateDoneMat : (i === 1 ? gateActiveMat : gateNextMat);
+        window.__kestrel.setWingState(1.0, 0.0);
+        camera.fov = 52; camera.updateProjectionMatrix();
+        const up = new THREE.Vector3(0, 1, 0).applyQuaternion(flight.quat);
+        scenarioForceSpeed = 215;
+        camera.position.copy(flight.pos).addScaledVector(dir, -16.2).addScaledVector(up, 3.8);
+        camera.up.copy(up);
+        camera.lookAt(pr0.pos.clone().addScaledVector(dir, 14));
+        for (let k = 0; k < 18; k++) {
+          shipRoot.position.copy(flight.pos).addScaledVector(dir, -(17 - k) * 1.2);
+          shipRoot.quaternion.copy(flight.quat);
+          shipRoot.updateMatrixWorld(true);
+          updateWorldAndVFX(0.032, 4.0 + k * 0.032, 215);
+        }
+        showBanner('ANILLO DE PRECISIÓN · -2.5 S', 'CRUZA EL ARO DORADO POR EL CENTRO PARA BONIFICACIÓN', 3.0);
+      } else if (name === 'space_weather') {
+        // Atravesando la tormenta de micrometeoritos en el cinturón con lluvia luminosa, alerta HUD y turbulencia!
+        flight.pos.set(-158, -28, 1065);
+        flight.quat.setFromEuler(new THREE.Euler(0.06, -0.44, 0.34, 'YXZ'));
+        flight.vel.set(-72, 6, 178);
+        flight.throttle = 0.90;
+        flight.boostActive = 0.30;
+        flight.boostEnergy = 0.82;
+        flight.stormIntensity = 0.92;
+        SPACE_WEATHER.intensity = 0.92;
+        flight.nextGateIdx = 4; flight.courseTimer = 24.1; flight.courseStarted = true;
+        for (let i = 0; i < gates.length; i++) gates[i].innerRing.material = i < 4 ? gateDoneMat : (i === 4 ? gateActiveMat : gateNextMat);
+        window.__kestrel.setWingState(1.0, 0.0);
+        camera.fov = 50; camera.updateProjectionMatrix();
+        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(flight.quat);
+        const up  = new THREE.Vector3(0, 1, 0).applyQuaternion(flight.quat);
+        scenarioForceSpeed = 192;
+        camera.position.copy(flight.pos).addScaledVector(fwd, -16.5).addScaledVector(up, 4.0);
+        camera.up.copy(up);
+        camera.lookAt(flight.pos.clone().addScaledVector(fwd, 28).addScaledVector(up, 0.6));
+        for (let k = 0; k < 20; k++) {
+          shipRoot.position.copy(flight.pos).addScaledVector(fwd, -(19 - k) * 1.2);
+          shipRoot.quaternion.copy(flight.quat);
+          shipRoot.updateMatrixWorld(true);
+          updateWorldAndVFX(0.032, 9.0 + k * 0.032, 192);
+        }
       } else if (name === 'cockpit') {
         // Vista desde la cabina mirando limpiamente sobre el morro esculpido hacia Puerta 1, Aegis Spire y Aurelia!
         flight.pos.set(0, 4, 65);
@@ -7612,7 +8664,7 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.getElapsedTime();
 
-      pollGamepad();
+      pollGamepad(dt);
 
       if (flight.gameState !== 'paused' && flight.gameState !== 'finished') {
         nebulaSkyMat.uniforms.uTime.value = t;
