@@ -1,5 +1,7 @@
 # VX-47 Kestrel — Juego de galaxia
 
+**Jugar en la web: https://gonsalvo501.github.io/star_racer/**
+
 Juego 3D en el navegador: pilota un interceptor de lujo con alas plegables en X por el
 sector Aurelia. Circuito cronometrado de 10 puertas entre asteroides y planetas, dos
 plataformas de aterrizaje (Aegis Spire y Helios Citadel), vuelo 6DOF con inercia,
